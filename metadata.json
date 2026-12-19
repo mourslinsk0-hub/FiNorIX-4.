@@ -1,0 +1,6 @@
+{
+  "name": "Finorix Pro AI — Quotex Binary Signal Terminal",
+  "description": "Quotex-style live candlestick trading terminal with 1-candle-ahead AI technical forecasting, UTC-synced countdown timers, real-time indicator analysis, automatic WIN/LOSS verification, and Bengali Gemini AI market commentary.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

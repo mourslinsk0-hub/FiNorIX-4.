@@ -1,0 +1,200 @@
+{
+  "entities": {
+    "AdminMember": {
+      "title": "AdminMember",
+      "description": "Trusted administrator registry entry.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "email": { "type": "string", "maxLength": 160 },
+        "addedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email", "addedAt"]
+    },
+    "FinorixUser": {
+      "title": "FinorixUser",
+      "description": "FiNorIX 4.0 member profile, account approval state, VIP plan, device model, and active license key.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "fullName": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "email": { "type": "string", "maxLength": 160 },
+        "mobile": { "type": "string", "maxLength": 40 },
+        "pin": { "type": "string", "maxLength": 8 },
+        "country": { "type": "string", "maxLength": 80 },
+        "status": { "type": "string", "enum": ["PENDING", "APPROVED", "SUSPENDED"] },
+        "role": { "type": "string", "enum": ["user", "admin"] },
+        "deviceModel": { "type": "string", "maxLength": 120 },
+        "plan": { "type": "string", "enum": ["free", "vip3", "vip5", "vip7", "pro", "vip"] },
+        "planLabel": { "type": "string", "maxLength": 80 },
+        "planExpiresAt": { "type": "string", "maxLength": 64 },
+        "activeKey": { "type": "string", "maxLength": 64 },
+        "avatarUrl": { "type": "string", "maxLength": 1000 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "fullName", "email", "mobile", "pin", "country", "status", "role", "deviceModel", "plan", "avatarUrl", "createdAt", "updatedAt"]
+    },
+    "AppConfig": {
+      "title": "AppConfig",
+      "description": "Public app configuration documents (settings for packages/payment numbers/notice/auto-reply and videos for 2 video slots).",
+      "type": "object",
+      "properties": {
+        "updatedBy": { "type": "string", "maxLength": 160 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      }
+    },
+    "PaymentRequest": {
+      "title": "PaymentRequest",
+      "description": "VIP subscription payment submission via bKash, Nagad, or Binance Pay.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "userName": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "userEmail": { "type": "string", "maxLength": 160 },
+        "userMobile": { "type": "string", "maxLength": 40 },
+        "packageId": { "type": "string", "enum": ["vip3", "vip5", "vip7"] },
+        "packageName": { "type": "string", "maxLength": 80 },
+        "planDays": { "type": "number" },
+        "expectedUsd": { "type": "number" },
+        "expectedBdt": { "type": "number" },
+        "method": { "type": "string", "enum": ["bkash", "nagad", "binance"] },
+        "amountPaid": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "transactionId": { "type": "string", "minLength": 3, "maxLength": 120 },
+        "status": { "type": "string", "enum": ["pending", "approved", "rejected"] },
+        "issuedKey": { "type": "string", "maxLength": 64 },
+        "adminNote": { "type": "string", "maxLength": 300 },
+        "createdAtLabel": { "type": "string", "maxLength": 64 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "reviewedAt": { "type": "string", "format": "date-time" },
+        "reviewedBy": { "type": "string", "maxLength": 160 }
+      },
+      "required": ["id", "uid", "userName", "userEmail", "packageId", "packageName", "planDays", "expectedUsd", "expectedBdt", "method", "amountPaid", "transactionId", "status", "createdAt"]
+    },
+    "LicenseKey": {
+      "title": "LicenseKey",
+      "description": "Admin-issued or payment-verified secret access key for trading platforms.",
+      "type": "object",
+      "properties": {
+        "code": { "type": "string", "minLength": 4, "maxLength": 64, "pattern": "^[A-Z0-9_\\-]+$" },
+        "platformId": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "ownerUid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "ownerEmail": { "type": "string", "maxLength": 160 },
+        "planDays": { "type": "number" },
+        "active": { "type": "boolean" },
+        "paymentVerified": { "type": "boolean" },
+        "expiresAtIso": { "type": "string", "maxLength": 64 },
+        "note": { "type": "string", "maxLength": 240 },
+        "createdBy": { "type": "string", "maxLength": 160 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["code", "platformId", "ownerUid", "planDays", "active", "paymentVerified", "expiresAtIso", "createdAt", "updatedAt"]
+    },
+    "SupportThread": {
+      "title": "SupportThread",
+      "description": "Live support conversation thread between a user and admin support inbox.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "userName": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "userEmail": { "type": "string", "maxLength": 160 },
+        "lastMessage": { "type": "string", "maxLength": 400 },
+        "lastSender": { "type": "string", "enum": ["user", "admin", "bot"] },
+        "status": { "type": "string", "enum": ["open", "resolved"] },
+        "unreadForAdmin": { "type": "boolean" },
+        "updatedAtLabel": { "type": "string", "maxLength": 64 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "userName", "userEmail", "lastMessage", "lastSender", "status", "unreadForAdmin", "updatedAt"]
+    },
+    "SupportMessage": {
+      "title": "SupportMessage",
+      "description": "Single chat message inside a live support thread.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "senderId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "senderName": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "senderRole": { "type": "string", "enum": ["member", "support", "admin"] },
+        "text": { "type": "string", "minLength": 1, "maxLength": 2000 },
+        "attachmentUrl": { "type": "string", "maxLength": 500000 },
+        "timestamp": { "type": "string", "maxLength": 40 },
+        "isAutoReply": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "senderId", "senderName", "senderRole", "text", "timestamp", "createdAt"]
+    },
+    "GroupMessage": {
+      "title": "GroupMessage",
+      "description": "Community group chat message.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "senderId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "senderName": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "senderRole": { "type": "string", "enum": ["member", "vip", "admin", "support"] },
+        "text": { "type": "string", "minLength": 1, "maxLength": 1000 },
+        "timestamp": { "type": "string", "maxLength": 40 },
+        "likes": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "senderId", "senderName", "senderRole", "text", "timestamp", "likes", "createdAt"]
+    },
+    "AuditLog": {
+      "title": "AuditLog",
+      "description": "Immutable admin action history log.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "actorUid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "actorEmail": { "type": "string", "maxLength": 160 },
+        "action": { "type": "string", "maxLength": 120 },
+        "target": { "type": "string", "maxLength": 160 },
+        "details": { "type": "string", "maxLength": 500 },
+        "createdAtLabel": { "type": "string", "maxLength": 64 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "actorUid", "actorEmail", "action", "target", "details", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/admins/{adminId}": {
+      "schema": { "$ref": "#/entities/AdminMember" },
+      "description": "Administrator role registry."
+    },
+    "/finorixUsers/{userId}": {
+      "schema": { "$ref": "#/entities/FinorixUser" },
+      "description": "FiNorIX 4.0 member profile, approval status, VIP plan, device model, and active key."
+    },
+    "/appConfig/{docId}": {
+      "schema": { "$ref": "#/entities/AppConfig" },
+      "description": "Global packages, payment numbers, announcement notice, auto-reply, and 2 video slots."
+    },
+    "/payments/{paymentId}": {
+      "schema": { "$ref": "#/entities/PaymentRequest" },
+      "description": "bKash, Nagad, and Binance Pay VIP subscription payment submissions."
+    },
+    "/licenseKeys/{keyId}": {
+      "schema": { "$ref": "#/entities/LicenseKey" },
+      "description": "Admin-issued secret access keys for trading platforms."
+    },
+    "/supportThreads/{threadId}": {
+      "schema": { "$ref": "#/entities/SupportThread" },
+      "description": "User live support thread metadata for the admin inbox."
+    },
+    "/supportThreads/{threadId}/messages/{msgId}": {
+      "schema": { "$ref": "#/entities/SupportMessage" },
+      "description": "Real-time messages within a live support thread."
+    },
+    "/groupMessages/{msgId}": {
+      "schema": { "$ref": "#/entities/GroupMessage" },
+      "description": "Community group chat messages."
+    },
+    "/auditLogs/{logId}": {
+      "schema": { "$ref": "#/entities/AuditLog" },
+      "description": "Immutable admin audit log entries."
+    }
+  }
+}

@@ -1,0 +1,103 @@
+/**
+ * Verification test specification for BazarHaat Firestore Security Rules.
+ * Covers all 12 "Dirty Dozen" adversarial payloads defined in security_spec.md.
+ */
+
+export const dirtyDozenCases = [
+  {
+    name: '01. Self-Admin Privilege Escalation',
+    path: 'users/attacker_uid',
+    operation: 'create',
+    auth: { uid: 'attacker_uid', email: 'attacker@example.com', email_verified: true },
+    payload: { role: 'admin' },
+    expected: 'PERMISSION_DENIED',
+  },
+  {
+    name: '02. Role Tampering on Update',
+    path: 'users/customer_uid',
+    operation: 'update',
+    auth: { uid: 'customer_uid', email: 'customer@example.com', email_verified: true },
+    payload: { role: 'admin' },
+    expected: 'PERMISSION_DENIED',
+  },
+  {
+    name: '03. Reward Points Overflow',
+    path: 'users/customer_uid',
+    operation: 'update',
+    auth: { uid: 'customer_uid', email: 'customer@example.com', email_verified: true },
+    payload: { rewardPoints: 99999999 },
+    expected: 'PERMISSION_DENIED',
+  },
+  {
+    name: '04. Shadow Field Injection on Product',
+    path: 'products/prod_shadow',
+    operation: 'create',
+    auth: { uid: 'seller_1', email: 'seller@example.com', email_verified: true },
+    payload: { isOfficialMall: true },
+    expected: 'PERMISSION_DENIED',
+  },
+  {
+    name: '05. Product Price Tampering by Buyer',
+    path: 'products/prod_1',
+    operation: 'update',
+    auth: { uid: 'buyer_1', email: 'buyer@example.com', email_verified: true },
+    payload: { price: 1 },
+    expected: 'PERMISSION_DENIED',
+  },
+  {
+    name: '06. Negative Stock Poisoning',
+    path: 'products/prod_1',
+    operation: 'update',
+    auth: { uid: 'seller_1', email: 'seller@example.com', email_verified: true },
+    payload: { stock: -50 },
+    expected: 'PERMISSION_DENIED',
+  },
+  {
+    name: '07. Path ID Poisoning',
+    path: 'products/invalid$id*chars',
+    operation: 'create',
+    auth: { uid: 'seller_1', email: 'seller@example.com', email_verified: true },
+    payload: { id: 'invalid$id*chars' },
+    expected: 'PERMISSION_DENIED',
+  },
+  {
+    name: '08. Fake Timestamp Forgery',
+    path: 'orders/ord_fake_time',
+    operation: 'create',
+    auth: { uid: 'buyer_1', email: 'buyer@example.com', email_verified: true },
+    payload: { createdAt: '2020-01-01T00:00:00Z' },
+    expected: 'PERMISSION_DENIED',
+  },
+  {
+    name: '09. Order Identity Hijacking',
+    path: 'orders/ord_hijack',
+    operation: 'create',
+    auth: { uid: 'buyer_1', email: 'buyer@example.com', email_verified: true },
+    payload: { userId: 'victim_uid' },
+    expected: 'PERMISSION_DENIED',
+  },
+  {
+    name: '10. Terminal State Bypass on Delivered Order',
+    path: 'orders/ord_delivered',
+    operation: 'update',
+    auth: { uid: 'seller_1', email: 'seller@example.com', email_verified: true },
+    payload: { status: 'placed' },
+    expected: 'PERMISSION_DENIED',
+  },
+  {
+    name: '11. Cross-User PII Read Attempt',
+    path: 'users/victim_uid/private/profile',
+    operation: 'get',
+    auth: { uid: 'attacker_uid', email: 'attacker@example.com', email_verified: true },
+    payload: null,
+    expected: 'PERMISSION_DENIED',
+  },
+  {
+    name: '12. Orphaned Review Injection',
+    path: 'products/missing_product/reviews/rev_1',
+    operation: 'create',
+    auth: { uid: 'buyer_1', email: 'buyer@example.com', email_verified: true },
+    payload: { productId: 'missing_product', rating: 5, comment: 'Test' },
+    expected: 'PERMISSION_DENIED',
+  },
+];

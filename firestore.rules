@@ -1,0 +1,334 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global Default-Deny Safety Net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Connection check endpoint
+    match /test/connection {
+      allow get: if true;
+    }
+
+    // --- Global Hardened Primitives ---
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isAdmin() {
+      return isSignedIn() && (
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid)) ||
+        (request.auth.token.email == 'skmourslin23@gmail.com' && request.auth.token.email_verified == true)
+      );
+    }
+
+    // --- FiNorIX 4.0 Validation Blueprints ---
+    function isValidFinorixUser(data, userId) {
+      return data.keys().hasAll(['uid', 'fullName', 'email', 'mobile', 'pin', 'country', 'status', 'role', 'deviceModel', 'plan', 'avatarUrl', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['uid', 'fullName', 'email', 'mobile', 'pin', 'country', 'status', 'role', 'deviceModel', 'plan', 'planLabel', 'planExpiresAt', 'activeKey', 'avatarUrl', 'createdAt', 'updatedAt'])
+        && data.uid == userId
+        && isValidId(data.uid)
+        && data.fullName is string && data.fullName.size() >= 1 && data.fullName.size() <= 100
+        && data.email is string && data.email.size() <= 160
+        && data.mobile is string && data.mobile.size() <= 40
+        && data.pin is string && data.pin.size() <= 8
+        && data.country is string && data.country.size() <= 80
+        && data.status in ['PENDING', 'APPROVED', 'SUSPENDED']
+        && data.role in ['user', 'admin']
+        && data.deviceModel is string && data.deviceModel.size() <= 120
+        && data.plan in ['free', 'vip3', 'vip5', 'vip7', 'pro', 'vip']
+        && (!('planLabel' in data) || (data.planLabel is string && data.planLabel.size() <= 80))
+        && (!('planExpiresAt' in data) || data.planExpiresAt == null || (data.planExpiresAt is string && data.planExpiresAt.size() <= 64))
+        && (!('activeKey' in data) || (data.activeKey is string && data.activeKey.size() <= 64))
+        && data.avatarUrl is string && data.avatarUrl.size() <= 1000
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidPaymentRequest(data, paymentId) {
+      return data.keys().hasAll(['id', 'uid', 'userName', 'userEmail', 'packageId', 'packageName', 'planDays', 'expectedUsd', 'expectedBdt', 'method', 'amountPaid', 'transactionId', 'status', 'createdAt'])
+        && data.keys().hasOnly(['id', 'uid', 'userName', 'userEmail', 'userMobile', 'packageId', 'packageName', 'planDays', 'expectedUsd', 'expectedBdt', 'method', 'amountPaid', 'transactionId', 'status', 'issuedKey', 'adminNote', 'createdAtLabel', 'createdAt', 'reviewedAt', 'reviewedBy'])
+        && data.id == paymentId
+        && isValidId(data.id)
+        && isValidId(data.uid)
+        && data.userName is string && data.userName.size() >= 1 && data.userName.size() <= 100
+        && data.userEmail is string && data.userEmail.size() <= 160
+        && (!('userMobile' in data) || (data.userMobile is string && data.userMobile.size() <= 40))
+        && data.packageId in ['vip3', 'vip5', 'vip7']
+        && data.packageName is string && data.packageName.size() >= 1 && data.packageName.size() <= 80
+        && data.planDays is number && data.planDays >= 1 && data.planDays <= 365
+        && data.expectedUsd is number && data.expectedUsd >= 0 && data.expectedUsd <= 100000
+        && data.expectedBdt is number && data.expectedBdt >= 0 && data.expectedBdt <= 10000000
+        && data.method in ['bkash', 'nagad', 'binance']
+        && data.amountPaid is string && data.amountPaid.size() >= 1 && data.amountPaid.size() <= 80
+        && data.transactionId is string && data.transactionId.size() >= 3 && data.transactionId.size() <= 120
+        && data.status in ['pending', 'approved', 'rejected']
+        && (!('issuedKey' in data) || (data.issuedKey is string && data.issuedKey.size() <= 64))
+        && (!('adminNote' in data) || (data.adminNote is string && data.adminNote.size() <= 300))
+        && (!('createdAtLabel' in data) || (data.createdAtLabel is string && data.createdAtLabel.size() <= 64))
+        && (!('reviewedBy' in data) || (data.reviewedBy is string && data.reviewedBy.size() <= 160))
+        && (!('reviewedAt' in data) || data.reviewedAt is timestamp)
+        && data.createdAt is timestamp;
+    }
+
+    function isValidLicenseKey(data, keyId) {
+      return data.keys().hasAll(['code', 'platformId', 'ownerUid', 'planDays', 'active', 'paymentVerified', 'expiresAtIso', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['code', 'platformId', 'ownerUid', 'ownerEmail', 'planDays', 'active', 'paymentVerified', 'expiresAtIso', 'note', 'createdBy', 'createdAt', 'updatedAt'])
+        && data.code == keyId
+        && isValidId(keyId)
+        && data.code.matches('^[A-Z0-9_\\-]+$')
+        && data.platformId is string && data.platformId.size() >= 1 && data.platformId.size() <= 64
+        && data.ownerUid is string && data.ownerUid.size() >= 1 && data.ownerUid.size() <= 128
+        && (!('ownerEmail' in data) || (data.ownerEmail is string && data.ownerEmail.size() <= 160))
+        && data.planDays is number && data.planDays >= 1 && data.planDays <= 3650
+        && data.active is bool
+        && data.paymentVerified is bool
+        && data.expiresAtIso is string && data.expiresAtIso.size() >= 4 && data.expiresAtIso.size() <= 64
+        && (!('note' in data) || (data.note is string && data.note.size() <= 240))
+        && (!('createdBy' in data) || (data.createdBy is string && data.createdBy.size() <= 160))
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidSupportThread(data, threadId) {
+      return data.keys().hasAll(['uid', 'userName', 'userEmail', 'lastMessage', 'lastSender', 'status', 'unreadForAdmin', 'updatedAt'])
+        && data.keys().hasOnly(['uid', 'userName', 'userEmail', 'lastMessage', 'lastSender', 'status', 'unreadForAdmin', 'updatedAtLabel', 'updatedAt'])
+        && data.uid == threadId
+        && isValidId(data.uid)
+        && data.userName is string && data.userName.size() >= 1 && data.userName.size() <= 100
+        && data.userEmail is string && data.userEmail.size() <= 160
+        && data.lastMessage is string && data.lastMessage.size() <= 400
+        && data.lastSender in ['user', 'admin', 'bot']
+        && data.status in ['open', 'resolved']
+        && data.unreadForAdmin is bool
+        && (!('updatedAtLabel' in data) || (data.updatedAtLabel is string && data.updatedAtLabel.size() <= 64))
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidSupportMessage(data, msgId) {
+      return data.keys().hasAll(['id', 'senderId', 'senderName', 'senderRole', 'text', 'timestamp', 'createdAt'])
+        && data.keys().hasOnly(['id', 'senderId', 'senderName', 'senderRole', 'text', 'attachmentUrl', 'timestamp', 'isAutoReply', 'createdAt'])
+        && data.id == msgId
+        && isValidId(data.id)
+        && data.senderId is string && data.senderId.size() >= 1 && data.senderId.size() <= 128
+        && data.senderName is string && data.senderName.size() >= 1 && data.senderName.size() <= 100
+        && data.senderRole in ['member', 'support', 'admin']
+        && data.text is string && data.text.size() >= 1 && data.text.size() <= 2000
+        && (!('attachmentUrl' in data) || (data.attachmentUrl is string && data.attachmentUrl.size() <= 500000))
+        && data.timestamp is string && data.timestamp.size() >= 1 && data.timestamp.size() <= 40
+        && (!('isAutoReply' in data) || data.isAutoReply is bool)
+        && data.createdAt is timestamp;
+    }
+
+    function isValidGroupMessage(data, msgId) {
+      return data.keys().hasAll(['id', 'senderId', 'senderName', 'senderRole', 'text', 'timestamp', 'likes', 'createdAt'])
+        && data.keys().hasOnly(['id', 'senderId', 'senderName', 'senderRole', 'text', 'timestamp', 'likes', 'createdAt'])
+        && data.id == msgId
+        && isValidId(data.id)
+        && data.senderId is string && data.senderId.size() >= 1 && data.senderId.size() <= 128
+        && data.senderName is string && data.senderName.size() >= 1 && data.senderName.size() <= 100
+        && data.senderRole in ['member', 'vip', 'admin', 'support']
+        && data.text is string && data.text.size() >= 1 && data.text.size() <= 1000
+        && data.timestamp is string && data.timestamp.size() >= 1 && data.timestamp.size() <= 40
+        && data.likes is number && data.likes >= 0 && data.likes <= 1000000
+        && data.createdAt is timestamp;
+    }
+
+    function isValidAuditLog(data, logId) {
+      return data.keys().hasAll(['id', 'actorUid', 'actorEmail', 'action', 'target', 'details', 'createdAt'])
+        && data.keys().hasOnly(['id', 'actorUid', 'actorEmail', 'action', 'target', 'details', 'createdAtLabel', 'createdAt'])
+        && data.id == logId
+        && isValidId(data.id)
+        && data.actorUid is string && data.actorUid.size() >= 1 && data.actorUid.size() <= 128
+        && data.actorEmail is string && data.actorEmail.size() <= 160
+        && data.action is string && data.action.size() >= 1 && data.action.size() <= 120
+        && data.target is string && data.target.size() <= 160
+        && data.details is string && data.details.size() <= 500
+        && (!('createdAtLabel' in data) || (data.createdAtLabel is string && data.createdAtLabel.size() <= 64))
+        && data.createdAt is timestamp;
+    }
+
+    // --- Collection Rules ---
+
+    // Admins registry
+    match /admins/{adminId} {
+      allow get: if isValidId(adminId) && (isOwner(adminId) || isAdmin());
+      allow list: if isAdmin();
+      allow create, update, delete: if isValidId(adminId) && isAdmin();
+    }
+
+    // FiNorIX 4.0 Users (strict PII isolation: only owner or admin can read)
+    match /finorixUsers/{userId} {
+      allow get: if isValidId(userId) && (isOwner(userId) || isAdmin());
+      allow list: if isAdmin();
+      allow create: if isValidId(userId)
+        && isVerifiedUser()
+        && isOwner(userId)
+        && isValidFinorixUser(incoming(), userId)
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time
+        && (isAdmin() || (incoming().role == 'user' && incoming().plan == 'free' && incoming().status == 'PENDING'));
+      allow update: if isValidId(userId)
+        && isVerifiedUser()
+        && isValidFinorixUser(incoming(), userId)
+        && incoming().uid == existing().uid
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          isAdmin() ||
+          (
+            isOwner(userId)
+            && incoming().role == existing().role
+            && incoming().status == existing().status
+            && incoming().plan == existing().plan
+            && incoming().diff(existing()).affectedKeys().hasOnly(['fullName', 'mobile', 'pin', 'country', 'deviceModel', 'avatarUrl', 'updatedAt'])
+          )
+        );
+      allow delete: if isValidId(userId) && isAdmin();
+    }
+
+    // Public appConfig (settings + 2 video slots): anyone can read, strictly Admin can write
+    match /appConfig/{docId} {
+      allow get: if isValidId(docId) && docId in ['settings', 'videos'];
+      allow list: if true;
+      allow create, update: if isValidId(docId)
+        && docId in ['settings', 'videos']
+        && isAdmin()
+        && incoming().updatedAt == request.time;
+      allow delete: if isValidId(docId) && isAdmin();
+    }
+
+    // VIP Subscription Payments (user creates pending; admin approves/rejects)
+    match /payments/{paymentId} {
+      allow get: if isValidId(paymentId) && isSignedIn() && (existing().uid == request.auth.uid || isAdmin());
+      allow list: if isSignedIn() && (resource.data.uid == request.auth.uid || isAdmin());
+      allow create: if isValidId(paymentId)
+        && isVerifiedUser()
+        && isValidPaymentRequest(incoming(), paymentId)
+        && incoming().uid == request.auth.uid
+        && incoming().status == 'pending'
+        && incoming().createdAt == request.time;
+      allow update: if isValidId(paymentId)
+        && isAdmin()
+        && isValidPaymentRequest(incoming(), paymentId)
+        && incoming().id == existing().id
+        && incoming().uid == existing().uid
+        && incoming().createdAt == existing().createdAt;
+      allow delete: if isValidId(paymentId) && isAdmin();
+    }
+
+    // Secret Access Keys (no list scraping; exact code lookup allowed for signed-in verification)
+    match /licenseKeys/{keyId} {
+      allow get: if isValidId(keyId) && isSignedIn();
+      allow list: if isAdmin();
+      allow create: if isValidId(keyId)
+        && isAdmin()
+        && isValidLicenseKey(incoming(), keyId)
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isValidId(keyId)
+        && isAdmin()
+        && isValidLicenseKey(incoming(), keyId)
+        && incoming().code == existing().code
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time;
+      allow delete: if isValidId(keyId) && isAdmin();
+    }
+
+    // Live Support Threads & Messages
+    match /supportThreads/{threadId} {
+      allow get: if isValidId(threadId) && (isOwner(threadId) || isAdmin());
+      allow list: if isAdmin() || (isSignedIn() && resource.data.uid == request.auth.uid);
+      allow create: if isValidId(threadId)
+        && isVerifiedUser()
+        && (isOwner(threadId) || isAdmin())
+        && isValidSupportThread(incoming(), threadId)
+        && incoming().updatedAt == request.time;
+      allow update: if isValidId(threadId)
+        && isVerifiedUser()
+        && isValidSupportThread(incoming(), threadId)
+        && incoming().uid == existing().uid
+        && incoming().updatedAt == request.time
+        && (
+          isAdmin() ||
+          (
+            isOwner(threadId)
+            && incoming().diff(existing()).affectedKeys().hasOnly(['userName', 'userEmail', 'lastMessage', 'lastSender', 'unreadForAdmin', 'status', 'updatedAtLabel', 'updatedAt'])
+          )
+        );
+      allow delete: if isValidId(threadId) && isAdmin();
+
+      match /messages/{msgId} {
+        allow get: if isValidId(threadId) && isValidId(msgId) && (isOwner(threadId) || isAdmin());
+        allow list: if isOwner(threadId) || isAdmin();
+        allow create: if isValidId(threadId)
+          && isValidId(msgId)
+          && isVerifiedUser()
+          && (isOwner(threadId) || isAdmin())
+          && isValidSupportMessage(incoming(), msgId)
+          && incoming().createdAt == request.time
+          && (isAdmin() || incoming().senderId == request.auth.uid || incoming().isAutoReply == true);
+        allow delete: if isValidId(threadId) && isValidId(msgId) && isAdmin();
+      }
+    }
+
+    // Community Group Chat
+    match /groupMessages/{msgId} {
+      allow get: if isValidId(msgId) && isSignedIn();
+      allow list: if isSignedIn();
+      allow create: if isValidId(msgId)
+        && isVerifiedUser()
+        && isValidGroupMessage(incoming(), msgId)
+        && incoming().senderId == request.auth.uid
+        && incoming().createdAt == request.time
+        && (isAdmin() || incoming().senderRole in ['member', 'vip']);
+      allow update: if isValidId(msgId)
+        && isVerifiedUser()
+        && isValidGroupMessage(incoming(), msgId)
+        && incoming().id == existing().id
+        && incoming().senderId == existing().senderId
+        && incoming().createdAt == existing().createdAt
+        && (
+          isAdmin() ||
+          (
+            incoming().diff(existing()).affectedKeys().hasOnly(['likes'])
+            && (incoming().likes == existing().likes + 1 || incoming().likes == existing().likes - 1)
+          )
+        );
+      allow delete: if isValidId(msgId) && (isAdmin() || (isSignedIn() && existing().senderId == request.auth.uid));
+    }
+
+    // Audit Logs (immutable; Admin only)
+    match /auditLogs/{logId} {
+      allow get: if isValidId(logId) && isAdmin();
+      allow list: if isAdmin();
+      allow create: if isValidId(logId)
+        && isAdmin()
+        && isValidAuditLog(incoming(), logId)
+        && incoming().actorUid == request.auth.uid
+        && incoming().createdAt == request.time;
+    }
+  }
+}
