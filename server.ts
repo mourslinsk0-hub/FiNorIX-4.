@@ -652,7 +652,8 @@ Respond strictly in JSON matching the requested schema. All text fields MUST be 
         const htmlPath = path.resolve(__dirname, 'admin.html');
         const template = fs.readFileSync(htmlPath, 'utf8');
         const transformed = await viteServer.transformIndexHtml(req.originalUrl, template);
-        res.status(200).set({ 'Content-Type': 'text/html' }).end(transformed);
+        const cleaned = transformed.replace(/<link\s+rel="manifest"\s+href="\/manifest\.webmanifest"\s*\/?>/gi, '');
+        res.status(200).set({ 'Content-Type': 'text/html' }).end(cleaned);
       } catch (err) {
         next(err);
       }

@@ -21,6 +21,7 @@ import {
   Users,
   XCircle,
 } from 'lucide-react';
+import { PWAInstallButton } from './PWAInstallButton';
 import {
   AppSettingsDoc,
   LicenseKeyDoc,
@@ -225,7 +226,12 @@ export const AdminPanelView: React.FC<AdminPanelViewProps> = ({
           </div>
         </div>
 
-        <div className="flex items-center gap-3 shrink-0">
+        <div className="flex items-center gap-2 sm:gap-3 shrink-0">
+          <PWAInstallButton
+            variant="compact"
+            label="Install App"
+            appTitle="FiNorIX 4.0 Admin"
+          />
           <span className="hidden md:inline text-xs font-medium text-[#64748B] truncate">
             {adminUser.email}
           </span>

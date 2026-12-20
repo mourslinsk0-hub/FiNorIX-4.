@@ -16,6 +16,7 @@ import {
 } from './data/platforms';
 import { AdminPanelView } from './components/AdminPanelView';
 import { ErrorBoundary } from './components/ErrorBoundary';
+import { PWAInstallButton } from './components/PWAInstallButton';
 
 export default function AdminApp() {
   const [authReady, setAuthReady] = useState(false);
@@ -116,6 +117,14 @@ export default function AdminApp() {
                 <LogIn className="h-4 w-4" />
                 <span>{signingIn ? 'Signing in...' : 'Admin Google Sign In'}</span>
               </button>
+
+              <div className="mt-3">
+                <PWAInstallButton
+                  variant="primary"
+                  label="Install Admin App (Android/iOS)"
+                  appTitle="FiNorIX 4.0 Admin"
+                />
+              </div>
 
               <div className="mt-5 pt-4 border-t border-[#F2E3D7] text-xs text-[#94A3B8] flex items-center justify-center gap-1.5">
                 <Lock className="h-3.5 w-3.5" />

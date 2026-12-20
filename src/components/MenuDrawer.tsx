@@ -12,6 +12,7 @@ import {
   X,
 } from 'lucide-react';
 import { AppSettingsDoc, HubRoute } from '../types/hub';
+import { PWAInstallButton } from './PWAInstallButton';
 
 interface MenuDrawerProps {
   open: boolean;
@@ -167,6 +168,11 @@ export const MenuDrawer: React.FC<MenuDrawerProps> = ({
           ))}
 
           <div className="pt-2 flex flex-col gap-2.5">
+            <PWAInstallButton
+              variant="menu"
+              label="Install User App (Android/iOS)"
+              appTitle="FiNorIX 4.0"
+            />
             {!isGoogleLinked && (
               <button
                 type="button"

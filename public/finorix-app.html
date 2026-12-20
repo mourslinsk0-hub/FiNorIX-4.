@@ -1,0 +1,1046 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>FiNorIX 4.0 — Trading Hub</title>
+<meta name="description" content="FiNorIX 4.0 mobile trading hub with technical candlestick view, VIP plans, license verification, 2 guide videos, and live support." />
+<meta name="theme-color" content="#FF6B1A" />
+<meta name="mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<style>
+  :root {
+    --bg: #FFF7F0;
+    --card: #FFFFFF;
+    --primary: #FF6B1A;
+    --primary-dark: #EA580C;
+    --ink: #0F172A;
+    --muted: #64748B;
+    --line: #F1E2D6;
+    --green: #00A86B;
+    --red: #DC2626;
+    --blue: #0284C7;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    margin: 0; padding: 0;
+    background: linear-gradient(180deg, #FFEADB 0%, #FFF7F0 240px, #FFF7F0 100%);
+    color: var(--ink);
+    font-family: system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans Bengali', sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+  button, input, textarea, select { font-family: inherit; }
+  button { cursor: pointer; border: none; background: none; }
+  .app { max-width: 480px; margin: 0 auto; min-height: 100vh; padding-bottom: 92px; position: relative; }
+  .offline-bar {
+    display: none; position: fixed; top: 0; left: 0; right: 0; z-index: 90;
+    background: #F59E0B; color: #fff; font-size: 12px; font-weight: 700;
+    text-align: center; padding: 6px 12px;
+  }
+  .offline-bar.show { display: block; }
+  .topbar {
+    position: sticky; top: 0; z-index: 30;
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    padding: 12px 14px; background: rgba(255,247,240,0.92);
+    backdrop-filter: blur(10px); border-bottom: 1px solid rgba(241,226,214,0.8);
+  }
+  .icon-btn {
+    width: 42px; height: 42px; border-radius: 50%;
+    background: linear-gradient(135deg, #FF7B31, #FF5B14); color: #fff;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 18px; font-weight: 700; flex-shrink: 0;
+    box-shadow: 0 6px 16px rgba(255,107,26,0.28);
+  }
+  .user-pill {
+    flex: 1; min-width: 0; display: flex; align-items: center; gap: 9px;
+    background: #fff; border: 1px solid var(--line); border-radius: 999px;
+    padding: 5px 12px 5px 6px; box-shadow: 0 4px 12px rgba(15,23,42,0.05);
+  }
+  .avatar {
+    width: 34px; height: 34px; border-radius: 50%; background: #FFE6D3;
+    color: var(--primary); font-weight: 800; font-size: 14px;
+    display: flex; align-items: center; justify-content: center; overflow: hidden; flex-shrink: 0;
+  }
+  .avatar img { width: 100%; height: 100%; object-fit: cover; }
+  .u-meta { min-width: 0; }
+  .u-name { font-size: 13px; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .u-badge { font-size: 10.5px; color: var(--muted); font-weight: 600; }
+  .u-badge.vip { color: var(--primary); font-weight: 800; }
+  .auth-btn {
+    height: 36px; padding: 0 12px; border-radius: 999px; background: #fff;
+    border: 1px solid #FECACA; color: var(--red); font-size: 11px; font-weight: 800; flex-shrink: 0;
+  }
+  .auth-btn.login { border-color: #FED7AA; color: var(--primary-dark); }
+  .hero { padding: 14px 16px 8px; }
+  .hero-row { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
+  .hero h1 { margin: 0; font-size: 28px; line-height: 1.08; font-weight: 900; letter-spacing: -0.5px; }
+  .hero p { margin: 6px 0 0; font-size: 12.5px; color: var(--muted); line-height: 1.4; }
+  .online-pill {
+    display: inline-flex; align-items: center; gap: 6px;
+    background: #fff; border: 1px solid #D1FAE5; border-radius: 999px;
+    padding: 6px 11px; font-size: 11.5px; font-weight: 800; color: #047857;
+    white-space: nowrap; flex-shrink: 0;
+  }
+  .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--green); }
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; padding: 10px 16px; }
+  .p-card {
+    border-radius: 22px; padding: 13px; color: #fff; text-align: left;
+    display: flex; flex-direction: column; gap: 10px; min-height: 122px;
+    box-shadow: 0 10px 22px rgba(15,23,42,0.12); transition: transform .15s;
+  }
+  .p-card:active { transform: scale(0.97); }
+  .p-title { font-size: 14.5px; font-weight: 800; display: flex; justify-content: space-between; align-items: center; gap: 4px; }
+  .p-logo {
+    flex: 1; background: #fff; border-radius: 14px; color: var(--ink);
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    padding: 10px 6px; font-weight: 900; font-size: 15px; letter-spacing: 0.4px;
+  }
+  .p-logo small { font-size: 10px; font-weight: 600; color: var(--muted); margin-top: 2px; }
+  .lock-tag { font-size: 11px; background: rgba(255,255,255,0.22); border-radius: 999px; padding: 2px 7px; }
+  .cta-orange {
+    display: flex; align-items: center; justify-content: space-between;
+    margin: 10px 16px; width: calc(100% - 32px); padding: 14px 18px;
+    border-radius: 18px; background: linear-gradient(90deg, #FF7B31, #FF5B14);
+    color: #fff; font-size: 14.5px; font-weight: 800;
+    box-shadow: 0 10px 24px rgba(255,107,26,0.28);
+  }
+  .card {
+    background: var(--card); border: 1px solid var(--line); border-radius: 24px;
+    padding: 16px; margin: 12px 16px; box-shadow: 0 8px 24px rgba(15,23,42,0.05);
+  }
+  .section-title { font-size: 16px; font-weight: 800; margin: 0 0 8px; }
+  .quick-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; }
+  .q-btn {
+    height: 44px; border-radius: 14px; background: #FFF6EE; border: 1px solid var(--line);
+    font-size: 13px; font-weight: 700; color: var(--ink);
+  }
+  .risk-box {
+    margin-top: 12px; padding: 11px 12px; border-radius: 14px;
+    background: #FFF7ED; border-left: 4px solid var(--primary);
+    font-size: 12px; line-height: 1.5; color: #334155;
+  }
+  .vid-card {
+    background: #FFF9F4; border: 1px solid var(--line); border-radius: 16px;
+    padding: 12px; margin-top: 10px;
+  }
+  .vid-frame {
+    width: 100%; aspect-ratio: 16/9; border-radius: 12px; overflow: hidden;
+    background: #0F172A; display: flex; align-items: center; justify-content: center;
+    color: #94A3B8; font-size: 12px; margin-top: 8px; border: none;
+  }
+  .vid-frame iframe, .vid-frame video { width: 100%; height: 100%; border: 0; }
+  .btn {
+    width: 100%; height: 46px; border-radius: 14px; font-size: 14px; font-weight: 800;
+    display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+  }
+  .btn-orange { background: linear-gradient(90deg, #FF7B31, #FF5B14); color: #fff; box-shadow: 0 8px 20px rgba(255,107,26,0.28); }
+  .btn-purple { background: linear-gradient(90deg, #7C3AED, #5B21B6); color: #fff; }
+  .btn-green { background: var(--green); color: #fff; }
+  .btn-blue { background: var(--blue); color: #fff; }
+  .btn-dark { background: #0F172A; color: #fff; }
+  .btn-soft { background: #F1F5F9; color: #334155; }
+  .input, .textarea, .select {
+    width: 100%; border: 1.5px solid #E2D5CA; border-radius: 14px;
+    padding: 11px 13px; font-size: 14px; background: #FFFBF8; color: var(--ink); outline: none;
+  }
+  .input:focus, .textarea:focus { border-color: var(--primary); }
+  .label { display: block; font-size: 11px; font-weight: 800; color: #475569; margin: 10px 0 5px; letter-spacing: 0.4px; }
+  .chart-wrap {
+    position: relative; background: #0B1220; border-radius: 18px; overflow: hidden;
+    height: 220px; margin-top: 12px; border: 1px solid #1E293B;
+  }
+  .chart-wrap canvas { width: 100%; height: 100%; display: block; }
+  .chart-lock {
+    position: absolute; inset: 0; background: rgba(11,18,32,0.78);
+    backdrop-filter: blur(4px); display: flex; flex-direction: column;
+    align-items: center; justify-content: center; text-align: center; padding: 16px; color: #fff;
+  }
+  .pkg-card {
+    border: 2px solid var(--line); border-radius: 18px; padding: 14px;
+    margin-top: 10px; background: #fff; cursor: pointer;
+  }
+  .pkg-card.active { border-color: var(--primary); background: #FFF7F0; }
+  .pay-box {
+    background: #FFF7F0; border: 1px solid var(--line); border-radius: 16px;
+    padding: 12px; margin-top: 10px; text-align: center;
+  }
+  .pay-num { font-family: ui-monospace, monospace; font-size: 15px; font-weight: 800; color: #047857; margin: 6px 0; }
+  .copy-btn {
+    width: 100%; height: 38px; border-radius: 10px; background: var(--green);
+    color: #fff; font-weight: 800; font-size: 13px;
+  }
+  .chat-box { display: flex; flex-direction: column; gap: 8px; max-height: 52vh; overflow-y: auto; padding: 6px 0; }
+  .bubble {
+    max-width: 84%; padding: 10px 13px; border-radius: 16px; font-size: 13.5px; line-height: 1.45;
+    background: #F1F5F9; color: var(--ink); align-self: flex-start;
+  }
+  .bubble.self { background: linear-gradient(135deg, #FF7B31, #FF5B14); color: #fff; align-self: flex-end; }
+  .bubble.bot { background: #ECFDF5; border: 1px solid #A7F3D0; color: #064E3B; }
+  .bubble small { display: block; font-size: 10px; opacity: 0.75; margin-top: 4px; }
+  .bottom-nav {
+    position: fixed; bottom: 0; left: 50%; transform: translateX(-50%); z-index: 40;
+    width: 100%; max-width: 480px; height: 68px; background: #fff;
+    border-top: 1px solid var(--line); display: flex; align-items: center; justify-content: space-around;
+    box-shadow: 0 -8px 24px rgba(15,23,42,0.06);
+  }
+  .nav-item {
+    display: flex; flex-direction: column; align-items: center; gap: 3px;
+    font-size: 11px; font-weight: 700; color: var(--muted); padding: 6px 10px;
+  }
+  .nav-item.active { color: var(--primary); }
+  .nav-home {
+    width: 56px; height: 56px; border-radius: 50%; margin-top: -28px;
+    background: linear-gradient(135deg, #FF7B31, #FF5B14); color: #fff;
+    border: 5px solid #fff; font-size: 22px; display: flex; align-items: center; justify-content: center;
+    box-shadow: 0 10px 22px rgba(255,107,26,0.38);
+  }
+  .fab {
+    position: fixed; bottom: 84px; right: max(16px, calc(50% - 224px)); z-index: 35;
+    width: 52px; height: 52px; border-radius: 50%;
+    background: linear-gradient(135deg, #00B873, #008C58); color: #fff;
+    border: 4px solid #fff; font-size: 22px; box-shadow: 0 10px 22px rgba(0,168,107,0.38);
+  }
+  .modal-bg {
+    position: fixed; inset: 0; z-index: 60; background: rgba(15,23,42,0.48);
+    display: none; align-items: center; justify-content: center; padding: 16px;
+  }
+  .modal-bg.open { display: flex; }
+  .modal {
+    width: 100%; max-width: 390px; max-height: 86vh; overflow-y: auto;
+    background: #fff; border-radius: 26px; padding: 22px; text-align: center;
+    box-shadow: 0 24px 60px rgba(15,23,42,0.28);
+  }
+  .drawer-bg {
+    position: fixed; inset: 0; z-index: 65; background: rgba(15,23,42,0.4);
+    display: none;
+  }
+  .drawer-bg.open { display: flex; }
+  .drawer {
+    width: 82%; max-width: 310px; height: 100%; background: #fff;
+    padding: 20px 16px; overflow-y: auto; display: flex; flex-direction: column; gap: 8px;
+  }
+  .d-btn {
+    width: 100%; min-height: 46px; padding: 0 14px; border-radius: 14px;
+    background: #FFF6EE; color: var(--ink); font-size: 14px; font-weight: 700;
+    display: flex; align-items: center; gap: 10px; text-align: left;
+  }
+  .toast {
+    position: fixed; top: 14px; left: 50%; transform: translateX(-50%); z-index: 95;
+    background: #0F172A; color: #fff; font-size: 12.5px; font-weight: 700;
+    padding: 9px 16px; border-radius: 999px; display: none; max-width: 90%; text-align: center;
+    box-shadow: 0 10px 24px rgba(0,0,0,0.25);
+  }
+  .toast.show { display: block; }
+  .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .back-row { display: flex; justify-content: space-between; align-items: center; padding: 12px 16px 0; }
+  .chip {
+    background: #fff; border: 1px solid var(--line); border-radius: 999px;
+    padding: 7px 13px; font-size: 12px; font-weight: 800; color: var(--primary);
+  }
+  .status-pill {
+    display: inline-block; padding: 3px 10px; border-radius: 999px;
+    font-size: 11px; font-weight: 800;
+  }
+  .st-pending { background: #FEF3C7; color: #92400E; }
+  .st-approved { background: #D1FAE5; color: #065F46; }
+  .st-rejected, .st-suspended { background: #FEE2E2; color: #991B1B; }
+</style>
+</head>
+<body>
+<div id="offlineBar" class="offline-bar">অফলাইন মোড — ইন্টারনেট সংযোগ না থাকলেও অ্যাপটি সচল আছে</div>
+<div id="toast" class="toast"></div>
+
+<div class="app">
+  <header class="topbar">
+    <button class="icon-btn" onclick="openDrawer()" aria-label="Menu">☰</button>
+    <div class="user-pill" onclick="go('profile')">
+      <div class="avatar" id="topAvatar">F</div>
+      <div class="u-meta">
+        <div class="u-name" id="topName">Guest Member</div>
+        <div class="u-badge" id="topBadge">Free Member</div>
+      </div>
+    </div>
+    <button class="auth-btn login" id="topAuthBtn" onclick="handleAuthClick()">LOGIN</button>
+  </header>
+
+  <main id="view"></main>
+
+  <button class="fab" id="fabBtn" onclick="openAnnouncement()" aria-label="Support Notice">💬</button>
+
+  <nav class="bottom-nav" id="bottomNav">
+    <button class="nav-item" data-nav="profile" onclick="go('profile')"><span>👤</span>Profile</button>
+    <button class="nav-item" data-nav="group" onclick="go('group')"><span>💭</span>Group</button>
+    <button class="nav-home" onclick="go('home')" aria-label="Home">🏠</button>
+    <button class="nav-item" data-nav="support" onclick="go('support')"><span>🎧</span>Support</button>
+    <button class="nav-item" onclick="openDrawer()"><span>☰</span>Menu</button>
+  </nav>
+</div>
+
+<!-- Announcement Modal -->
+<div class="modal-bg" id="annModal" onclick="if(event.target===this)closeModal('annModal')">
+  <div class="modal">
+    <div style="font-size:38px;margin-bottom:6px">🔔</div>
+    <h2 style="margin:0;font-size:20px" id="annTitle">Official Announcement</h2>
+    <div style="font-size:16px;font-weight:800;color:#475569;margin:8px 0" id="annPhone">01602717996</div>
+    <p style="font-size:13.5px;color:#334155;line-height:1.5;margin:8px 0" id="annText"></p>
+    <div class="risk-box" id="annRisk" style="text-align:left"></div>
+    <div class="row2" style="margin-top:14px">
+      <button class="btn btn-blue" onclick="openExternal(state.settings.notice.telegramUrl)">✈ Telegram</button>
+      <button class="btn btn-green" onclick="openExternal(state.settings.notice.whatsappUrl)">WhatsApp</button>
+    </div>
+    <button class="btn btn-orange" style="margin-top:8px" onclick="closeModal('annModal');go('support')">🎧 Live Support Chat</button>
+    <button class="btn btn-soft" style="margin-top:8px" onclick="closeModal('annModal')">বন্ধ করুন</button>
+  </div>
+</div>
+
+<!-- Risk Notice Modal -->
+<div class="modal-bg" id="noticeModal" onclick="if(event.target===this)closeModal('noticeModal')">
+  <div class="modal">
+    <div style="font-size:36px;margin-bottom:6px">⚠️</div>
+    <h2 style="margin:0;font-size:20px">গুরুত্বপূর্ণ সতর্কবার্তা</h2>
+    <div class="risk-box" style="text-align:left;margin-top:12px" id="noticeBody"></div>
+    <div class="row2" style="margin-top:14px">
+      <button class="btn btn-orange" onclick="closeModal('noticeModal');go('plans')">👑 Buy VIP Plan</button>
+      <button class="btn btn-soft" onclick="closeModal('noticeModal')">Close</button>
+    </div>
+  </div>
+</div>
+
+<!-- Privacy Modal -->
+<div class="modal-bg" id="privacyModal" onclick="if(event.target===this)closeModal('privacyModal')">
+  <div class="modal" style="text-align:left">
+    <h2 style="margin:0 0 10px;font-size:18px;text-align:center">Privacy Policy & Risk Notice</h2>
+    <p style="font-size:12.5px;color:#334155;line-height:1.55">
+      • FiNorIX 4.0 শুধুমাত্র শিক্ষামূলক ও টেকনিক্যাল চার্ট ভিউ প্রদান করে।<br/>
+      • মার্কেট ট্রেডিংয়ে আর্থিক ঝুঁকি রয়েছে; দায়িত্বশীলভাবে ট্রেড করুন। আমরা কোনো নিশ্চিত লাভ বা রিফান্ড গ্যারান্টি দিই না।<br/>
+      • আপনার নাম, ইমেইল, পেমেন্ট ট্রানজেকশন আইডি ও সাপোর্ট মেসেজ শুধুমাত্র অ্যাকাউন্ট ভেরিফিকেশন ও কাস্টমার সাপোর্টের জন্য নিরাপদ Firebase ডাটাবেসে সংরক্ষিত হয়।<br/>
+      • অ্যাকাউন্ট ডিলিট বা সহায়তার জন্য WhatsApp/Telegram সাপোর্টে যোগাযোগ করুন।
+    </p>
+    <button class="btn btn-orange" style="margin-top:10px" onclick="closeModal('privacyModal')">বুঝেছি</button>
+  </div>
+</div>
+
+<!-- Menu Drawer -->
+<div class="drawer-bg" id="drawerBg" onclick="if(event.target===this)closeDrawer()">
+  <aside class="drawer">
+    <div style="display:flex;justify-content:space-between;align-items:center;padding-bottom:12px;border-bottom:1px solid var(--line)">
+      <strong style="font-size:19px;color:var(--primary)">FiNorIX 4.0 Menu</strong>
+      <button onclick="closeDrawer()" style="font-size:20px;padding:4px 8px">✕</button>
+    </div>
+    <button class="d-btn" onclick="closeDrawer();go('profile')">👤 My Profile</button>
+    <button class="d-btn" onclick="closeDrawer();go('plans')">👑 VIP Packages & Payment</button>
+    <button class="d-btn" onclick="closeDrawer();go('group')">💬 Community Group Chat</button>
+    <button class="d-btn" onclick="closeDrawer();go('support')">🎧 Live Support Chat</button>
+    <button class="d-btn" onclick="closeDrawer();openAnnouncement()">🔔 Official Announcement</button>
+    <button class="d-btn" onclick="closeDrawer();openModal('noticeModal')">⚠️ Risk Notice</button>
+    <button class="d-btn" onclick="closeDrawer();openExternal(state.settings.notice.telegramUrl)">✈ Telegram Support</button>
+    <button class="d-btn" onclick="closeDrawer();openExternal(state.settings.notice.whatsappUrl)">🟢 WhatsApp Support</button>
+    <button class="d-btn" onclick="closeDrawer();openModal('privacyModal')">🔒 Privacy Policy</button>
+    <button class="d-btn" style="background:#FFF1F2;color:#DC2626;margin-top:8px" onclick="closeDrawer();handleAuthClick()">🚪 <span id="drawerAuthLabel">Sign In / Logout</span></button>
+    <div style="margin-top:auto;padding-top:12px;font-size:11px;color:#94A3B8;text-align:center">© 2026 FiNorIX 4.0 · Safe Build</div>
+  </aside>
+</div>
+
+<script>
+// Global Crash Protection — prevents blank screen or app freeze
+window.onerror = function (msg) {
+  try { console.warn('Guarded error:', msg); } catch (_) {}
+  return true;
+};
+window.addEventListener('unhandledrejection', function (e) {
+  try { e.preventDefault(); console.warn('Guarded promise:', e.reason); } catch (_) {}
+});
+
+function safeGet(k, fallback) {
+  try { var v = localStorage.getItem(k); return v ? JSON.parse(v) : fallback; } catch (_) { return fallback; }
+}
+function safeSet(k, v) {
+  try { localStorage.setItem(k, JSON.stringify(v)); } catch (_) {}
+}
+function esc(s) {
+  return String(s == null ? '' : s)
+    .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+}
+function toast(msg) {
+  var el = document.getElementById('toast');
+  if (!el) return;
+  el.textContent = msg;
+  el.classList.add('show');
+  clearTimeout(window.__toastTimer);
+  window.__toastTimer = setTimeout(function () { el.classList.remove('show'); }, 2800);
+}
+function copyText(text, label) {
+  try {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(function () { toast((label || 'Copied') + ' ✓'); })
+        .catch(function () { fallbackCopy(text, label); });
+      return;
+    }
+  } catch (_) {}
+  fallbackCopy(text, label);
+}
+function fallbackCopy(text, label) {
+  try {
+    var ta = document.createElement('textarea');
+    ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+    document.body.appendChild(ta); ta.focus(); ta.select();
+    document.execCommand('copy'); document.body.removeChild(ta);
+    toast((label || 'Copied') + ' ✓');
+  } catch (_) { toast('কপি করতে নম্বরটি চেপে ধরে রাখুন'); }
+}
+function openExternal(url) {
+  if (!url) return;
+  try { window.open(url, '_blank', 'noopener,noreferrer'); }
+  catch (_) { location.href = url; }
+}
+function nowLabel() {
+  try { return new Date().toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', hour12: true }); }
+  catch (_) { return 'Now'; }
+}
+function dateLabel() {
+  try { return new Date().toLocaleString('en-GB', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit', hour12: true }); }
+  catch (_) { return new Date().toISOString().slice(0, 16); }
+}
+function detectDevice() {
+  var ua = navigator.userAgent || '';
+  if (/android/i.test(ua)) return 'Android Device';
+  if (/iPhone/i.test(ua)) return 'Apple iPhone';
+  if (/iPad/i.test(ua)) return 'Apple iPad';
+  if (/Windows/i.test(ua)) return 'Windows PC';
+  return 'Mobile Web';
+}
+function toYtEmbed(url) {
+  try {
+    var u = new URL(url);
+    if (u.hostname.indexOf('youtu.be') >= 0) return 'https://www.youtube.com/embed/' + u.pathname.replace('/', '');
+    if (u.hostname.indexOf('youtube.com') >= 0) {
+      var v = u.searchParams.get('v');
+      if (v) return 'https://www.youtube.com/embed/' + v;
+      if (u.pathname.indexOf('/shorts/') === 0) return 'https://www.youtube.com/embed/' + u.pathname.replace('/shorts/', '').split('/')[0];
+      if (u.pathname.indexOf('/embed/') === 0) return url;
+    }
+  } catch (_) {}
+  return '';
+}
+
+var FIREBASE_CONFIG = {
+  projectId: "gen-lang-client-0639222157",
+  appId: "1:28640985375:web:a983c89d771a1a476cf02a",
+  apiKey: "AIzaSyDx2fzv3GqJvJK9P0N6i8moTAcPoWljeu8",
+  authDomain: "gen-lang-client-0639222157.firebaseapp.com",
+  firestoreDatabaseId: "ai-studio-bazarease-699beb35-6aa6-46b3-b0d3-5b82390487bf",
+  storageBucket: "gen-lang-client-0639222157.firebasestorage.app",
+  messagingSenderId: "28640985375"
+};
+
+var PLATFORMS = [
+  { id: 'olymp-trade', name: 'Olymp Trade', sub: 'Fixed Time', grad: 'linear-gradient(135deg,#00B877,#00995E)' },
+  { id: 'expert-option', name: 'Expert Option', sub: '1m Analysis', grad: 'linear-gradient(135deg,#FF7D33,#F25C0C)' },
+  { id: 'iq-option', name: 'IQ Option', sub: 'OTC & Binary', grad: 'linear-gradient(135deg,#FFB52E,#EE9B12)' },
+  { id: 'binomo', name: 'Binomo', sub: 'Trend View', grad: 'linear-gradient(135deg,#8A44FF,#6B21E8)' },
+  { id: 'pocket-option', name: 'Pocket Option', sub: 'Quick Mode', grad: 'linear-gradient(135deg,#0BA6EB,#0086C9)' },
+  { id: 'all-trading', name: 'All Trading Site', sub: 'Multi-Broker', grad: 'linear-gradient(135deg,#F75447,#E5392E)' },
+  { id: 'quotex', name: 'Quotex', sub: 'Live Candles', grad: 'linear-gradient(135deg,#6247EE,#4629CE)' },
+  { id: 'forex-trading', name: 'Forex Trading', sub: 'Major FX', grad: 'linear-gradient(135deg,#F52D70,#D61456)' }
+];
+
+var DEFAULT_SETTINGS = {
+  packages: [
+    { id: 'vip3', name: '3 Days VIP', nameBn: '৩ দিনের প্যাকেজ', days: 3, usdPrice: 50, bdtPrice: 6600 },
+    { id: 'vip5', name: '5 Days VIP', nameBn: '৫ দিনের প্যাকেজ', days: 5, usdPrice: 70, bdtPrice: 8680, badge: 'Popular' },
+    { id: 'vip7', name: '7 Days VIP', nameBn: '৭ দিনের প্যাকেজ', days: 7, usdPrice: 100, bdtPrice: 13080, badge: 'Best Value' }
+  ],
+  paymentNumbers: {
+    bkashPersonal: '01352-890612',
+    nagadPersonal: '01352-890612',
+    binancePayId: '894388028'
+  },
+  notice: {
+    title: 'Official Announcement',
+    phoneDisplay: '01602717996',
+    announcementTextBn: 'লাইসেন্স কি নিতে বা পেমেন্ট ভেরিফিকেশনের জন্য WhatsApp / Telegram এ মেসেজ দিন।',
+    noticeBodyBn: 'আমাদের টুলটি টেকনিক্যাল ইন্ডিকেটর ও ক্যান্ডেল স্ট্রাকচার বিশ্লেষণ করে তথ্যমূলক ভিউ দেয়। মার্কেট ট্রেডিংয়ে আর্থিক ঝুঁকি রয়েছে; দায়িত্বশীলভাবে ট্রেড করুন।',
+    riskWarningBn: 'মার্কেট ট্রেডিংয়ে আর্থিক ঝুঁকি রয়েছে; দায়িত্বশীলভাবে ট্রেড করুন',
+    telegramUrl: 'https://t.me/finorix_official',
+    whatsappUrl: 'https://wa.me/8801602717996?text=Hello%20FiNorIX%204.0%20Admin',
+    autoReplyEnabled: true,
+    autoReplyMessageBn: 'ধন্যবাদ! আপনার মেসেজটি পেয়েছি। লাইসেন্স কি নিতে হলে VIP প্যাকেজ থেকে পেমেন্ট সাবমিট করুন অথবা WhatsApp (01602717996) / Telegram এ মেসেজ দিন।'
+  }
+};
+
+var DEFAULT_VIDEOS = {
+  slot1: { title: 'ভিডিও ১: FiNorIX 4.0 ব্যবহারের নিয়ম', description: 'অ্যাকাউন্ট ভেরিফিকেশন ও পেমেন্ট সাবমিট করার গাইড।', url: '' },
+  slot2: { title: 'ভিডিও ২: লাইসেন্স কি ও চার্ট আনলক', description: 'অ্যাডমিনের দেওয়া কি বসিয়ে প্ল্যাটফর্ম আনলক করার নিয়ম।', url: '' }
+};
+
+var state = {
+  route: 'home',
+  platform: PLATFORMS[6],
+  selectedPkgId: 'vip5',
+  payMethod: 'bkash',
+  onlineCount: 785,
+  user: null,
+  profile: safeGet('fnx_profile', {
+    fullName: 'Guest Member', email: 'Sign in to sync', mobile: '', pin: '0000',
+    country: 'Bangladesh', status: 'PENDING', plan: 'free', planLabel: 'Free Plan',
+    activeKey: '', avatarUrl: '', deviceModel: detectDevice()
+  }),
+  settings: safeGet('fnx_settings', DEFAULT_SETTINGS),
+  videos: safeGet('fnx_videos', DEFAULT_VIDEOS),
+  payments: [],
+  unlocked: [],
+  supportMsgs: safeGet('fnx_support_local', []),
+  groupMsgs: [],
+  timeframe: '1m',
+  chartTimer: null
+};
+
+var fb = { ready: false, auth: null, db: null, mod: null };
+
+function updateOnlineBar() {
+  var bar = document.getElementById('offlineBar');
+  if (bar) bar.classList.toggle('show', !navigator.onLine);
+}
+window.addEventListener('online', updateOnlineBar);
+window.addEventListener('offline', updateOnlineBar);
+updateOnlineBar();
+
+setInterval(function () {
+  state.onlineCount = Math.min(842, Math.max(758, state.onlineCount + (Math.random() > 0.5 ? 1 : -1)));
+  var el = document.getElementById('onlineNum');
+  if (el) el.textContent = state.onlineCount + ' Online';
+}, 9000);
+
+function openModal(id) { var m = document.getElementById(id); if (m) m.classList.add('open'); }
+function closeModal(id) { var m = document.getElementById(id); if (m) m.classList.remove('open'); }
+function openDrawer() { document.getElementById('drawerBg').classList.add('open'); }
+function closeDrawer() { document.getElementById('drawerBg').classList.remove('open'); }
+function openAnnouncement() {
+  var n = state.settings.notice || DEFAULT_SETTINGS.notice;
+  document.getElementById('annTitle').textContent = n.title || 'Official Announcement';
+  document.getElementById('annPhone').textContent = n.phoneDisplay || '01602717996';
+  document.getElementById('annText').textContent = n.announcementTextBn || '';
+  document.getElementById('annRisk').textContent = 'সতর্কবার্তা: ' + (n.riskWarningBn || DEFAULT_SETTINGS.notice.riskWarningBn);
+  document.getElementById('noticeBody').textContent = (n.noticeBodyBn || '') + ' — ' + (n.riskWarningBn || '');
+  openModal('annModal');
+}
+
+function updateHeader() {
+  var p = state.profile;
+  var nameEl = document.getElementById('topName');
+  var badgeEl = document.getElementById('topBadge');
+  var avEl = document.getElementById('topAvatar');
+  var btn = document.getElementById('topAuthBtn');
+  var dLbl = document.getElementById('drawerAuthLabel');
+  if (nameEl) nameEl.textContent = p.fullName || 'Guest Member';
+  if (badgeEl) {
+    var isVip = p.plan && p.plan !== 'free';
+    badgeEl.textContent = isVip ? ('VIP · ' + (p.planLabel || p.plan)) : 'Free Member';
+    badgeEl.className = 'u-badge' + (isVip ? ' vip' : '');
+  }
+  if (avEl) {
+    if (p.avatarUrl) avEl.innerHTML = '<img src="' + esc(p.avatarUrl) + '" alt="avatar" />';
+    else avEl.textContent = (p.fullName || 'F').charAt(0).toUpperCase();
+  }
+  if (btn) {
+    if (state.user) { btn.textContent = 'LOGOUT'; btn.className = 'auth-btn'; }
+    else { btn.textContent = 'LOGIN'; btn.className = 'auth-btn login'; }
+  }
+  if (dLbl) dLbl.textContent = state.user ? 'Logout' : 'Sign In with Google';
+}
+
+function go(route) {
+  state.route = route;
+  if (state.chartTimer) { clearInterval(state.chartTimer); state.chartTimer = null; }
+  document.querySelectorAll('.nav-item').forEach(function (el) {
+    el.classList.toggle('active', el.getAttribute('data-nav') === route);
+  });
+  document.getElementById('fabBtn').style.display = route === 'home' ? 'block' : 'none';
+  document.getElementById('bottomNav').style.display =
+    (route === 'home' || route === 'profile' || route === 'plans') ? 'flex' : 'none';
+  render();
+  window.scrollTo(0, 0);
+}
+
+function renderVideosHtml() {
+  var s1 = state.videos.slot1 || DEFAULT_VIDEOS.slot1;
+  var s2 = state.videos.slot2 || DEFAULT_VIDEOS.slot2;
+  return [s1, s2].map(function (v) {
+    var frame = '<div class="vid-frame">ভিডিও এখনো আপলোড হয়নি</div>';
+    if (v.url) {
+      var yt = toYtEmbed(v.url);
+      if (yt) frame = '<div class="vid-frame"><iframe src="' + esc(yt) + '" allowfullscreen loading="lazy"></iframe></div>';
+      else frame = '<div class="vid-frame"><video controls playsinline preload="metadata" src="' + esc(v.url) + '"></video></div>';
+    }
+    return '<div class="vid-card"><div style="font-size:13.5px;font-weight:800">' + esc(v.title) +
+      '</div><div style="font-size:11.5px;color:#64748B;margin-top:2px">' + esc(v.description) + '</div>' + frame + '</div>';
+  }).join('');
+}
+
+function render() {
+  updateHeader();
+  var v = document.getElementById('view');
+  if (!v) return;
+  if (state.route === 'home') {
+    var cards = PLATFORMS.map(function (p) {
+      var unlocked = state.unlocked.indexOf(p.id) >= 0;
+      return '<button class="p-card" style="background:' + p.grad + '" onclick="selectPlatform(\'' + p.id + '\')">' +
+        '<div class="p-title"><span>' + esc(p.name) + '</span><span class="lock-tag">' + (unlocked ? '✓' : '🔒') + '</span></div>' +
+        '<div class="p-logo"><span>' + esc(p.name.toUpperCase()) + '</span><small>' + esc(p.sub) + '</small></div></button>';
+    }).join('');
+    v.innerHTML =
+      '<section class="hero"><div class="hero-row"><div><h1>Trading<br/>Hub</h1>' +
+      '<p>সাপোর্টেড প্ল্যাটফর্ম সিলেক্ট করুন ও চার্ট দেখুন</p></div>' +
+      '<div class="online-pill"><span class="dot"></span><span id="onlineNum">' + state.onlineCount + ' Online</span></div></div></section>' +
+      '<div class="grid">' + cards + '</div>' +
+      '<button class="cta-orange" onclick="go(\'group\')"><span>💬 Join Community Group Chat</span><span>→</span></button>' +
+      '<div class="card"><div style="display:flex;justify-content:space-between;align-items:center">' +
+      '<div><div style="font-size:18px;font-weight:900">FiNorIX <span style="color:var(--primary)">Portal</span></div>' +
+      '<div style="font-size:11.5px;color:var(--muted)">Smart Dashboard & Member Space</div></div>' +
+      '<button class="chip" onclick="go(\'plans\')">👑 VIP Plans</button></div>' +
+      '<div class="quick-grid">' +
+      '<button class="q-btn" onclick="go(\'profile\')">👤 Profile</button>' +
+      '<button class="q-btn" onclick="go(\'support\')">🎧 Support</button>' +
+      '<button class="q-btn" onclick="openExternal(state.settings.notice.telegramUrl)">✈ Telegram</button>' +
+      '<button class="q-btn" onclick="openExternal(state.settings.notice.whatsappUrl)">🟢 WhatsApp</button>' +
+      '</div><div class="risk-box"><strong>সতর্কবার্তা:</strong> ' + esc(state.settings.notice.riskWarningBn) + '</div></div>' +
+      '<div class="card"><h3 class="section-title">🎥 গাইড ভিডিও (২টি স্লট)</h3>' + renderVideosHtml() + '</div>';
+  } else if (state.route === 'access') {
+    var p = state.platform;
+    var isUnlocked = state.unlocked.indexOf(p.id) >= 0;
+    v.innerHTML =
+      '<div class="back-row"><button class="chip" onclick="go(\'home\')">← Dashboard</button>' +
+      '<span class="chip" style="color:var(--green)">Key Verification</span></div>' +
+      '<div class="card" style="text-align:center">' +
+      '<div style="font-size:11px;font-weight:800;color:var(--primary);background:#FFF3E8;display:inline-block;padding:4px 10px;border-radius:999px">PLATFORM ACCESS</div>' +
+      '<h2 style="margin:8px 0 12px;font-size:22px">' + esc(p.name.toUpperCase()) + '</h2>' +
+      '<div class="row2">' +
+      '<button class="btn btn-blue" onclick="openExternal(state.settings.notice.telegramUrl)">✈ Telegram</button>' +
+      '<button class="btn btn-green" onclick="openExternal(state.settings.notice.whatsappUrl)">WhatsApp</button></div>' +
+      '<p style="font-size:13px;color:var(--red);font-weight:800;margin:12px 0 4px">লাইসেন্স কি না হলে চার্ট চলবে না</p>' +
+      '<p style="font-size:12px;color:#475569;margin:0 0 10px">লাইসেন্স কি নিতে হলে এডমিনকে মেছেজ দিতে হবে</p>' +
+      '<label class="label" style="text-align:left">SECRET ACCESS KEY</label>' +
+      '<input id="keyInput" class="input" placeholder="FNX-XXXX-XXXX" value="' + esc(state.profile.activeKey || '') + '" />' +
+      '<button class="btn btn-orange" style="margin-top:10px" onclick="verifyKey()">VERIFY & ENTER</button>' +
+      '<button class="btn btn-purple" style="margin-top:8px" onclick="go(\'plans\')">👑 VIEW VIP PLANS</button>' +
+      '<button class="btn btn-soft" style="margin-top:8px" onclick="go(\'support\')">🎧 এডমিনকে মেসেজ দিন</button>' +
+      '<div class="chart-wrap"><canvas id="demoCanvas"></canvas>' +
+      (isUnlocked ? '' : '<div class="chart-lock"><div style="font-size:26px">🔒</div><div style="font-weight:800;font-size:14px;margin-top:6px">লাইসেন্স কি না হলে চার্ট চলবে না</div><div style="font-size:11.5px;opacity:0.85;margin-top:4px">লাইসেন্স কি নিতে হলে এডমিনকে মেছেজ দিতে হবে</div></div>') +
+      '</div></div>' +
+      '<div class="card"><h3 class="section-title">🎥 গাইড ভিডিও</h3>' + renderVideosHtml() + '</div>';
+    startChart('demoCanvas', isUnlocked);
+  } else if (state.route === 'terminal') {
+    var tp = state.platform;
+    v.innerHTML =
+      '<div class="back-row"><button class="chip" onclick="go(\'home\')">← Hub</button>' +
+      '<span class="chip" style="color:var(--green)">● UNLOCKED</span></div>' +
+      '<div class="card"><div style="display:flex;justify-content:space-between;align-items:center">' +
+      '<div><div style="font-size:11px;color:var(--muted);font-weight:700">' + esc(tp.name) + '</div>' +
+      '<div style="font-size:18px;font-weight:900">EUR/USD Technical View</div></div>' +
+      '<div style="text-align:right"><div style="font-size:10px;color:var(--muted)">Candle Timer</div>' +
+      '<div id="utcTimer" style="font-family:monospace;font-size:18px;font-weight:900;color:var(--primary)">00:59</div></div></div>' +
+      '<div class="row2" style="margin-top:10px">' +
+      '<button class="btn ' + (state.timeframe === '1m' ? 'btn-orange' : 'btn-soft') + '" onclick="state.timeframe=\'1m\';render()">1 Minute</button>' +
+      '<button class="btn ' + (state.timeframe === '5m' ? 'btn-orange' : 'btn-soft') + '" onclick="state.timeframe=\'5m\';render()">5 Minute</button></div>' +
+      '<div class="chart-wrap"><canvas id="liveCanvas"></canvas></div>' +
+      '<div class="risk-box"><strong>নোট:</strong> ' + esc(state.settings.notice.riskWarningBn) + '</div></div>';
+    startChart('liveCanvas', true);
+  } else if (state.route === 'plans') {
+    var pkgs = state.settings.packages || DEFAULT_SETTINGS.packages;
+    var nums = state.settings.paymentNumbers || DEFAULT_SETTINGS.paymentNumbers;
+    var pkgHtml = pkgs.map(function (pk) {
+      return '<div class="pkg-card ' + (state.selectedPkgId === pk.id ? 'active' : '') + '" onclick="state.selectedPkgId=\'' + pk.id + '\';render()">' +
+        '<div style="display:flex;justify-content:space-between;align-items:center">' +
+        '<div><div style="font-size:15px;font-weight:900">' + esc(pk.nameBn || pk.name) + '</div>' +
+        '<div style="font-size:11.5px;color:var(--muted)">' + esc(pk.days) + ' দিন অ্যাক্সেস</div></div>' +
+        '<div style="text-align:right"><div style="font-size:18px;font-weight:900;color:var(--primary)">$' + esc(pk.usdPrice) + '</div>' +
+        '<div style="font-size:11.5px;font-weight:700;color:#047857">≈ ' + esc(pk.bdtPrice) + ' BDT</div></div></div></div>';
+    }).join('');
+    var histHtml = state.payments.length
+      ? state.payments.map(function (h) {
+          var cls = h.status === 'approved' ? 'st-approved' : h.status === 'rejected' ? 'st-rejected' : 'st-pending';
+          return '<div class="vid-card"><div style="display:flex;justify-content:space-between;align-items:center">' +
+            '<strong style="font-size:13px">' + esc(h.packageName) + ' (' + esc(h.method).toUpperCase() + ')</strong>' +
+            '<span class="status-pill ' + cls + '">' + esc(h.status).toUpperCase() + '</span></div>' +
+            '<div style="font-size:11.5px;color:var(--muted);margin-top:4px">TxID: ' + esc(h.transactionId) + ' · ' + esc(h.amountPaid) + '</div>' +
+            (h.issuedKey ? '<div style="margin-top:6px;font-size:12px;font-weight:800;color:#047857">Key: ' + esc(h.issuedKey) + '</div>' : '') +
+            '</div>';
+        }).join('')
+      : '<div style="font-size:12px;color:var(--muted);text-align:center;padding:8px">এখনো কোনো পেমেন্ট সাবমিট হয়নি</div>';
+    v.innerHTML =
+      '<div class="back-row"><button class="chip" onclick="go(\'home\')">← Home</button>' +
+      '<span class="chip">VIP Subscription</span></div>' +
+      '<div class="card"><h2 class="section-title">👑 প্যাকেজ নির্বাচন করুন</h2>' + pkgHtml +
+      '<div class="risk-box">' + esc(state.settings.notice.riskWarningBn) + '</div></div>' +
+      '<div class="card"><h3 class="section-title">💳 পেমেন্ট মেথড ও সাবমিট</h3>' +
+      '<div class="pay-box"><div style="font-weight:900">bKash (Personal)</div><div class="pay-num">' + esc(nums.bkashPersonal) + '</div>' +
+      '<button class="copy-btn" onclick="copyText(\'' + esc(nums.bkashPersonal) + '\',\'bKash নম্বর কপি হয়েছে\')">Copy Number</button></div>' +
+      '<div class="pay-box"><div style="font-weight:900">Nagad (Personal)</div><div class="pay-num">' + esc(nums.nagadPersonal) + '</div>' +
+      '<button class="copy-btn" onclick="copyText(\'' + esc(nums.nagadPersonal) + '\',\'Nagad নম্বর কপি হয়েছে\')">Copy Number</button></div>' +
+      '<div class="pay-box"><div style="font-weight:900">Binance Pay ID</div><div class="pay-num">' + esc(nums.binancePayId) + '</div>' +
+      '<button class="copy-btn" onclick="copyText(\'' + esc(nums.binancePayId) + '\',\'Binance Pay ID কপি হয়েছে\')">Copy Pay ID</button></div>' +
+      '<label class="label">PAYMENT METHOD</label><select id="payMethod" class="select">' +
+      '<option value="bkash">bKash Personal</option><option value="nagad">Nagad Personal</option><option value="binance">Binance Pay</option></select>' +
+      '<label class="label">AMOUNT PAID</label><input id="payAmount" class="input" placeholder="e.g. 6600 BDT or 50 USD" />' +
+      '<label class="label">TRANSACTION ID / HASH</label><input id="payTxId" class="input" placeholder="Enter Transaction ID" />' +
+      '<button class="btn btn-orange" style="margin-top:12px" onclick="submitPayment()">✈ SUBMIT PAYMENT</button></div>' +
+      '<div class="card"><h3 class="section-title">📋 আমার পেমেন্ট হিস্ট্রি</h3>' + histHtml + '</div>';
+  } else if (state.route === 'profile') {
+    var pf = state.profile;
+    var stCls = pf.status === 'APPROVED' ? 'st-approved' : pf.status === 'SUSPENDED' ? 'st-suspended' : 'st-pending';
+    v.innerHTML =
+      '<div class="back-row"><button class="chip" onclick="go(\'home\')">← Home</button>' +
+      '<span class="status-pill ' + stCls + '">' + esc(pf.status || 'PENDING') + '</span></div>' +
+      '<div class="card"><h2 class="section-title">👤 My Profile</h2>' +
+      '<div style="font-size:12px;color:var(--muted);margin-bottom:8px">Email: ' + esc(pf.email) + ' · Device: ' + esc(pf.deviceModel || detectDevice()) + '</div>' +
+      '<label class="label">FULL NAME</label><input id="pfName" class="input" value="' + esc(pf.fullName) + '" />' +
+      '<label class="label">MOBILE / USER ID</label><input id="pfMobile" class="input" value="' + esc(pf.mobile) + '" placeholder="01XXXXXXXXX" />' +
+      '<label class="label">SECURITY PIN (4 DIGITS)</label><input id="pfPin" class="input" maxlength="4" value="' + esc(pf.pin) + '" />' +
+      '<label class="label">COUNTRY</label><input id="pfCountry" class="input" value="' + esc(pf.country) + '" />' +
+      '<button class="btn btn-orange" style="margin-top:12px" onclick="saveProfile()">প্রোফাইল সেভ করুন</button>' +
+      '<div class="vid-card" style="margin-top:12px"><div style="font-size:12px"><strong>Active Plan:</strong> ' + esc(pf.planLabel || 'Free Plan') +
+      '<br/><strong>License Key:</strong> ' + esc(pf.activeKey || 'নেই') + '</div></div></div>';
+  } else if (state.route === 'support') {
+    var sHtml = state.supportMsgs.length
+      ? state.supportMsgs.map(function (m) {
+          var cls = m.isSelf ? 'self' : (m.isAutoReply ? 'bot' : '');
+          return '<div class="bubble ' + cls + '"><strong>' + esc(m.senderName || 'Support') + '</strong><br/>' +
+            esc(m.text) + '<small>' + esc(m.timestamp || '') + '</small></div>';
+        }).join('')
+      : '<div style="font-size:12.5px;color:var(--muted);text-align:center;padding:18px">অ্যাডমিনের সাথে কথা বলতে নিচে মেসেজ লিখুন। অটো রিপ্লাই চালু আছে।</div>';
+    v.innerHTML =
+      '<div class="back-row"><button class="chip" onclick="go(\'home\')">← Home</button>' +
+      '<span class="chip" style="color:var(--green)">Auto-Reply ON</span></div>' +
+      '<div class="card"><h2 class="section-title">🎧 Live Support Chat</h2>' +
+      '<div class="row2" style="margin-bottom:10px">' +
+      '<button class="btn btn-blue" onclick="openExternal(state.settings.notice.telegramUrl)">✈ Telegram</button>' +
+      '<button class="btn btn-green" onclick="openExternal(state.settings.notice.whatsappUrl)">WhatsApp</button></div>' +
+      '<div class="chat-box" id="supportChatBox">' + sHtml + '</div>' +
+      '<div style="display:flex;gap:8px;margin-top:10px">' +
+      '<input id="supportInput" class="input" placeholder="মেসেজ লিখুন..." />' +
+      '<button class="btn btn-orange" style="width:92px" onclick="sendSupport()">Send</button></div></div>';
+    var sb = document.getElementById('supportChatBox'); if (sb) sb.scrollTop = sb.scrollHeight;
+  } else if (state.route === 'group') {
+    var gHtml = state.groupMsgs.length
+      ? state.groupMsgs.map(function (m) {
+          return '<div class="bubble ' + (m.isSelf ? 'self' : '') + '"><strong>' + esc(m.senderName || 'Member') +
+            '</strong><br/>' + esc(m.text) + '<small>' + esc(m.timestamp || '') + '</small></div>';
+        }).join('')
+      : '<div style="font-size:12.5px;color:var(--muted);text-align:center;padding:18px">' +
+        (state.user ? 'এখনো কোনো মেসেজ নেই।' : 'কমিউনিটি চ্যাট দেখতে Google দিয়ে লগইন করুন।') + '</div>';
+    v.innerHTML =
+      '<div class="back-row"><button class="chip" onclick="go(\'home\')">← Home</button>' +
+      '<span class="chip">' + state.onlineCount + ' Online</span></div>' +
+      '<div class="card"><h2 class="section-title">💬 Community Group Chat</h2>' +
+      '<div class="chat-box" id="groupChatBox">' + gHtml + '</div>' +
+      '<div style="display:flex;gap:8px;margin-top:10px">' +
+      '<input id="groupInput" class="input" placeholder="গ্রুপে লিখুন..." />' +
+      '<button class="btn btn-orange" style="width:92px" onclick="sendGroup()">Send</button></div></div>';
+  }
+}
+
+function selectPlatform(id) {
+  state.platform = PLATFORMS.find(function (p) { return p.id === id; }) || PLATFORMS[0];
+  go('access');
+}
+
+function startChart(canvasId, live) {
+  var canvas = document.getElementById(canvasId);
+  if (!canvas || !canvas.getContext) return;
+  var ctx = canvas.getContext('2d');
+  var candles = [];
+  var price = 1.0840;
+  for (var i = 0; i < 36; i++) {
+    var o = price;
+    var c = o + (Math.random() - 0.49) * 0.0018;
+    var h = Math.max(o, c) + Math.random() * 0.0009;
+    var l = Math.min(o, c) - Math.random() * 0.0009;
+    candles.push({ o: o, c: c, h: h, l: l });
+    price = c;
+  }
+  var lastW = 0, lastH = 0;
+  function draw() {
+    if (!canvas.isConnected) return;
+    var rect = canvas.getBoundingClientRect();
+    var w = Math.max(260, Math.floor(rect.width || 320));
+    var h = Math.max(180, Math.floor(rect.height || 220));
+    if (w !== lastW || h !== lastH) {
+      canvas.width = w; canvas.height = h;
+      lastW = w; lastH = h;
+    }
+    ctx.fillStyle = '#0B1220'; ctx.fillRect(0, 0, w, h);
+    ctx.strokeStyle = 'rgba(148,163,184,0.12)'; ctx.lineWidth = 1;
+    for (var g = 1; g < 5; g++) { var gy = (h / 5) * g; ctx.beginPath(); ctx.moveTo(0, gy); ctx.lineTo(w, gy); ctx.stroke(); }
+    var minP = Infinity, maxP = -Infinity;
+    candles.forEach(function (cd) { if (cd.l < minP) minP = cd.l; if (cd.h > maxP) maxP = cd.h; });
+    var span = Math.max(0.0005, maxP - minP);
+    var step = w / candles.length;
+    candles.forEach(function (cd, idx) {
+      var x = idx * step + step * 0.5;
+      var yH = h - 18 - ((cd.h - minP) / span) * (h - 36);
+      var yL = h - 18 - ((cd.l - minP) / span) * (h - 36);
+      var yO = h - 18 - ((cd.o - minP) / span) * (h - 36);
+      var yC = h - 18 - ((cd.c - minP) / span) * (h - 36);
+      var up = cd.c >= cd.o;
+      ctx.strokeStyle = up ? '#10B981' : '#EF4444';
+      ctx.fillStyle = up ? '#10B981' : '#EF4444';
+      ctx.beginPath(); ctx.moveTo(x, yH); ctx.lineTo(x, yL); ctx.stroke();
+      ctx.fillRect(x - step * 0.28, Math.min(yO, yC), step * 0.56, Math.max(2, Math.abs(yC - yO)));
+    });
+  }
+  draw();
+  state.chartTimer = setInterval(function () {
+    if (document.hidden || !canvas.isConnected) return;
+    var timerEl = document.getElementById('utcTimer');
+    if (timerEl) {
+      var now = new Date();
+      var total = state.timeframe === '5m' ? 300 : 60;
+      var elapsed = state.timeframe === '5m' ? (now.getUTCMinutes() % 5) * 60 + now.getUTCSeconds() : now.getUTCSeconds();
+      var rem = Math.max(0, total - 1 - elapsed);
+      var mm = String(Math.floor(rem / 60)).padStart(2, '0');
+      var ss = String(rem % 60).padStart(2, '0');
+      timerEl.textContent = mm + ':' + ss;
+    }
+    if (!live) return;
+    var last = candles[candles.length - 1];
+    last.c += (Math.random() - 0.5) * 0.0007;
+    last.h = Math.max(last.h, last.c);
+    last.l = Math.min(last.l, last.c);
+    draw();
+  }, 1000);
+}
+
+async function handleAuthClick() {
+  if (!fb.ready || !fb.auth) {
+    toast('অনলাইন Google লগইনের জন্য ইন্টারনেট সংযোগ প্রয়োজন');
+    return;
+  }
+  if (state.user) {
+    try { await fb.mod.signOut(fb.auth); state.unlocked = []; toast('লগআউট হয়েছে'); go('home'); }
+    catch (_) { toast('লগআউট ব্যর্থ হয়েছে'); }
+    return;
+  }
+  try {
+    var provider = new fb.mod.GoogleAuthProvider();
+    await fb.mod.signInWithPopup(fb.auth, provider);
+    toast('Google লগইন সফল হয়েছে!');
+  } catch (err) {
+    toast('এই ব্রাউজার/WebView-তে Google Popup বন্ধ থাকতে পারে — Chrome-এ খুলুন');
+  }
+}
+
+async function verifyKey() {
+  var inp = document.getElementById('keyInput');
+  var code = ((inp && inp.value) || '').trim().toUpperCase().replace(/[^A-Z0-9_-]/g, '');
+  if (!code || code.length < 4) { toast('লাইসেন্স কি নিতে হলে এডমিনকে মেছেজ দিতে হবে'); return; }
+  if (!fb.ready || !state.user) { toast('কি যাচাই করতে আগে ইন্টারনেটসহ Google লগইন করুন'); return; }
+  try {
+    var snap = await fb.mod.getDoc(fb.mod.doc(fb.db, 'licenseKeys', code));
+    if (!snap.exists()) { toast('লাইসেন্স কি পাওয়া যায়নি। এডমিনকে মেছেজ দিন।'); return; }
+    var k = snap.data();
+    if (!k.active || !k.paymentVerified) { toast('এই কি বর্তমানে সক্রিয় নয় বা পেমেন্ট যাচাই হয়নি।'); return; }
+    if (k.ownerUid !== 'ANY' && k.ownerUid !== state.user.uid) { toast('এই কি অন্য অ্যাকাউন্টের জন্য তৈরি।'); return; }
+    if (k.platformId !== 'ALL' && k.platformId !== state.platform.id) { toast('এই কি এই প্ল্যাটফর্মের জন্য নয়।'); return; }
+    if (k.expiresAtIso && Date.parse(k.expiresAtIso) < Date.now()) { toast('এই কি এর মেয়াদ শেষ হয়েছে।'); return; }
+    if (state.unlocked.indexOf(state.platform.id) < 0) state.unlocked.push(state.platform.id);
+    toast(state.platform.name + ' আনলক হয়েছে!');
+    go('terminal');
+  } catch (_) { toast('কি যাচাই করা যায়নি — এডমিনের সাথে যোগাযোগ করুন'); }
+}
+
+async function saveProfile() {
+  var next = {
+    fullName: (document.getElementById('pfName').value || '').trim().slice(0, 100) || 'Member',
+    mobile: (document.getElementById('pfMobile').value || '').trim().slice(0, 40),
+    pin: (document.getElementById('pfPin').value || '0000').replace(/\D/g, '').slice(0, 4).padEnd(4, '0'),
+    country: (document.getElementById('pfCountry').value || 'Bangladesh').trim().slice(0, 80)
+  };
+  state.profile = Object.assign({}, state.profile, next);
+  safeSet('fnx_profile', state.profile);
+  if (fb.ready && state.user) {
+    try {
+      await fb.mod.updateDoc(fb.mod.doc(fb.db, 'finorixUsers', state.user.uid), Object.assign({}, next, {
+        deviceModel: detectDevice(), updatedAt: fb.mod.serverTimestamp()
+      }));
+      toast('প্রোফাইল সেভ ও সিঙ্ক হয়েছে ✓');
+    } catch (_) { toast('প্রোফাইল লোকালি সেভ হয়েছে'); }
+  } else { toast('প্রোফাইল সেভ হয়েছে (লগইন করলে ক্লাউডে সিঙ্ক হবে)'); }
+  updateHeader();
+}
+
+async function submitPayment() {
+  if (!fb.ready || !state.user) { toast('পেমেন্ট সাবমিট করতে আগে Google দিয়ে লগইন করুন'); return; }
+  var method = document.getElementById('payMethod').value;
+  var amount = (document.getElementById('payAmount').value || '').trim();
+  var tx = (document.getElementById('payTxId').value || '').trim();
+  if (!amount || !tx) { toast('পরিমাণ ও Transaction ID লিখুন'); return; }
+  var pkg = (state.settings.packages || DEFAULT_SETTINGS.packages).find(function (p) { return p.id === state.selectedPkgId; }) || DEFAULT_SETTINGS.packages[1];
+  var id = 'pay_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7);
+  try {
+    await fb.mod.setDoc(fb.mod.doc(fb.db, 'payments', id), {
+      id: id, uid: state.user.uid, userName: state.profile.fullName || 'Member',
+      userEmail: state.user.email || '', userMobile: state.profile.mobile || '',
+      packageId: pkg.id, packageName: pkg.name, planDays: pkg.days,
+      expectedUsd: pkg.usdPrice, expectedBdt: pkg.bdtPrice,
+      method: method, amountPaid: amount.slice(0, 80), transactionId: tx.slice(0, 120),
+      status: 'pending', createdAtLabel: dateLabel(), createdAt: fb.mod.serverTimestamp()
+    });
+    toast('পেমেন্ট রিকোয়েস্ট জমা হয়েছে!');
+    document.getElementById('payAmount').value = '';
+    document.getElementById('payTxId').value = '';
+  } catch (_) { toast('পেমেন্ট পাঠানো যায়নি — ইন্টারনেট চেক করুন'); }
+}
+
+async function sendSupport() {
+  var inp = document.getElementById('supportInput');
+  var text = ((inp && inp.value) || '').trim();
+  if (!text) return;
+  inp.value = '';
+  var autoTxt = (state.settings.notice && state.settings.notice.autoReplyMessageBn) || DEFAULT_SETTINGS.notice.autoReplyMessageBn;
+  if (!fb.ready || !state.user) {
+    state.supportMsgs.push({ senderName: state.profile.fullName, text: text, timestamp: nowLabel(), isSelf: true });
+    state.supportMsgs.push({ senderName: 'FiNorIX Auto Reply', text: autoTxt, timestamp: nowLabel(), isAutoReply: true });
+    safeSet('fnx_support_local', state.supportMsgs.slice(-40));
+    render();
+    return;
+  }
+  try {
+    var msgId = 'msg_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6);
+    var botId = 'bot_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6);
+    await fb.mod.setDoc(fb.mod.doc(fb.db, 'supportThreads', state.user.uid, 'messages', msgId), {
+      id: msgId, senderId: state.user.uid, senderName: state.profile.fullName || 'Member',
+      senderRole: 'member', text: text.slice(0, 2000), timestamp: nowLabel(), isAutoReply: false, createdAt: fb.mod.serverTimestamp()
+    });
+    await fb.mod.setDoc(fb.mod.doc(fb.db, 'supportThreads', state.user.uid), {
+      uid: state.user.uid, userName: state.profile.fullName || 'Member', userEmail: state.user.email || '',
+      lastMessage: text.slice(0, 380), lastSender: 'user', status: 'open', unreadForAdmin: true,
+      updatedAtLabel: nowLabel(), updatedAt: fb.mod.serverTimestamp()
+    }, { merge: true });
+    if (state.settings.notice.autoReplyEnabled !== false) {
+      await fb.mod.setDoc(fb.mod.doc(fb.db, 'supportThreads', state.user.uid, 'messages', botId), {
+        id: botId, senderId: 'finorix_auto_reply', senderName: 'FiNorIX Auto Reply',
+        senderRole: 'support', text: autoTxt.slice(0, 1500), timestamp: nowLabel(), isAutoReply: true, createdAt: fb.mod.serverTimestamp()
+      });
+    }
+  } catch (_) { toast('মেসেজ পাঠানো যায়নি'); }
+}
+
+async function sendGroup() {
+  var inp = document.getElementById('groupInput');
+  var text = ((inp && inp.value) || '').trim();
+  if (!text) return;
+  if (!fb.ready || !state.user) { toast('গ্রুপ চ্যাটে লিখতে Google দিয়ে লগইন করুন'); return; }
+  inp.value = '';
+  try {
+    var id = 'grp_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6);
+    await fb.mod.setDoc(fb.mod.doc(fb.db, 'groupMessages', id), {
+      id: id, senderId: state.user.uid, senderName: state.profile.fullName || 'Member',
+      senderRole: (state.profile.plan && state.profile.plan !== 'free') ? 'vip' : 'member',
+      text: text.slice(0, 1000), timestamp: nowLabel(), likes: 0, createdAt: fb.mod.serverTimestamp()
+    });
+  } catch (_) { toast('মেসেজ পাঠানো যায়নি'); }
+}
+
+// Render immediately so app never waits on network
+render();
+
+// Safely load Firebase live sync in background (never blocks or crashes if offline)
+(async function initFirebase() {
+  try {
+    var appMod = await import('https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js');
+    var authMod = await import('https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js');
+    var fsMod = await import('https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js');
+    var app = appMod.initializeApp(FIREBASE_CONFIG);
+    fb.auth = authMod.getAuth(app);
+    fb.db = fsMod.initializeFirestore(app, {}, FIREBASE_CONFIG.firestoreDatabaseId);
+    fb.mod = Object.assign({}, authMod, fsMod);
+    fb.ready = true;
+
+    fsMod.onSnapshot(fsMod.doc(fb.db, 'appConfig', 'settings'), function (snap) {
+      if (!snap.exists()) return;
+      var d = snap.data() || {};
+      state.settings = {
+        packages: Array.isArray(d.packages) && d.packages.length ? d.packages : DEFAULT_SETTINGS.packages,
+        paymentNumbers: Object.assign({}, DEFAULT_SETTINGS.paymentNumbers, d.paymentNumbers || {}),
+        notice: Object.assign({}, DEFAULT_SETTINGS.notice, d.notice || {})
+      };
+      safeSet('fnx_settings', state.settings);
+      if (state.route === 'home' || state.route === 'plans') render();
+    }, function () {});
+
+    fsMod.onSnapshot(fsMod.doc(fb.db, 'appConfig', 'videos'), function (snap) {
+      if (!snap.exists()) return;
+      var d = snap.data() || {};
+      state.videos = {
+        slot1: Object.assign({}, DEFAULT_VIDEOS.slot1, d.slot1 || {}),
+        slot2: Object.assign({}, DEFAULT_VIDEOS.slot2, d.slot2 || {})
+      };
+      safeSet('fnx_videos', state.videos);
+      if (state.route === 'home' || state.route === 'access') render();
+    }, function () {});
+
+    var userUnsubs = [];
+    function clearUserUnsubs() {
+      while (userUnsubs.length) {
+        try { userUnsubs.pop()(); } catch (_) {}
+      }
+    }
+
+    authMod.onAuthStateChanged(fb.auth, async function (user) {
+      clearUserUnsubs();
+      state.user = user;
+      if (!user) { updateHeader(); return; }
+      try {
+        var uRef = fsMod.doc(fb.db, 'finorixUsers', user.uid);
+        var uSnap = await fsMod.getDoc(uRef);
+        if (!uSnap.exists()) {
+          await fsMod.setDoc(uRef, {
+            uid: user.uid, fullName: user.displayName || 'FiNorIX Member',
+            email: user.email || '', mobile: '', pin: '0000', country: 'Bangladesh',
+            status: 'PENDING', role: 'user', deviceModel: detectDevice(),
+            plan: 'free', planLabel: 'Free Plan', planExpiresAt: null, activeKey: '',
+            avatarUrl: user.photoURL || '', createdAt: fsMod.serverTimestamp(), updatedAt: fsMod.serverTimestamp()
+          });
+        }
+        userUnsubs.push(fsMod.onSnapshot(uRef, function (s) {
+          if (!s.exists()) return;
+          state.profile = Object.assign({}, state.profile, s.data());
+          safeSet('fnx_profile', state.profile);
+          updateHeader();
+          if (state.route === 'profile') render();
+        }, function () {}));
+        var pq = fsMod.query(fsMod.collection(fb.db, 'payments'), fsMod.where('uid', '==', user.uid), fsMod.limit(20));
+        userUnsubs.push(fsMod.onSnapshot(pq, function (s) {
+          state.payments = s.docs.map(function (docSnap) { return docSnap.data(); }).sort(function (a, b) {
+            return ((b.createdAt && b.createdAt.seconds) || 0) - ((a.createdAt && a.createdAt.seconds) || 0);
+          });
+          if (state.route === 'plans') render();
+        }, function () {}));
+        var sq = fsMod.query(fsMod.collection(fb.db, 'supportThreads', user.uid, 'messages'), fsMod.orderBy('createdAt', 'asc'), fsMod.limit(80));
+        userUnsubs.push(fsMod.onSnapshot(sq, function (s) {
+          state.supportMsgs = s.docs.map(function (docSnap) {
+            var m = docSnap.data();
+            return Object.assign({}, m, { isSelf: m.senderId === user.uid && !m.isAutoReply });
+          });
+          if (state.route === 'support') render();
+        }, function () {}));
+        var gq = fsMod.query(fsMod.collection(fb.db, 'groupMessages'), fsMod.orderBy('createdAt', 'asc'), fsMod.limit(60));
+        userUnsubs.push(fsMod.onSnapshot(gq, function (s) {
+          state.groupMsgs = s.docs.map(function (docSnap) {
+            var m = docSnap.data();
+            return Object.assign({}, m, { isSelf: m.senderId === user.uid });
+          });
+          if (state.route === 'group') render();
+        }, function () {}));
+      } catch (_) {}
+      updateHeader();
+    });
+  } catch (_) {
+    // Offline or restricted WebView — app continues running safely
+  }
+})();
+</script>
+</body>
+</html>

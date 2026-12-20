@@ -12,14 +12,14 @@ export default defineConfig(() => {
       tailwindcss(),
       VitePWA({
         registerType: 'autoUpdate',
-        includeAssets: ['icon.svg', 'apple-touch-icon.png', 'pwa-192x192.png', 'pwa-512x512.png', 'pwa-maskable-512x512.png'],
+        includeAssets: ['icon.svg', 'apple-touch-icon.png', 'pwa-192x192.png', 'pwa-512x512.png', 'pwa-maskable-512x512.png', 'admin-manifest.webmanifest'],
         manifest: {
           id: '/',
-          name: 'Finorix Pro AI Terminal',
-          short_name: 'Finorix AI',
-          description: 'Live candlestick terminal with 1-candle-ahead AI technical forecasting and Quotex-style synced timer.',
-          theme_color: '#0E131E',
-          background_color: '#0E131E',
+          name: 'FiNorIX 4.0',
+          short_name: 'FiNorIX',
+          description: 'FiNorIX 4.0 trading hub with VIP subscription payments, secret key verification, guide videos, and live support.',
+          theme_color: '#FF6B1A',
+          background_color: '#FFF7F0',
           display: 'standalone',
           start_url: '/',
           scope: '/',
@@ -90,6 +90,12 @@ export default defineConfig(() => {
           const distAssets = path.resolve(distDir, 'src/assets');
           if (fs.existsSync(distDir) && fs.existsSync(srcAssets)) {
             fs.cpSync(srcAssets, distAssets, { recursive: true, force: true });
+          }
+          const adminHtmlPath = path.resolve(distDir, 'admin.html');
+          if (fs.existsSync(adminHtmlPath)) {
+            const html = fs.readFileSync(adminHtmlPath, 'utf8');
+            const cleaned = html.replace(/<link\s+rel="manifest"\s+href="\/manifest\.webmanifest"\s*\/?>/gi, '');
+            fs.writeFileSync(adminHtmlPath, cleaned, 'utf8');
           }
         },
       },
