@@ -10,7 +10,12 @@ const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
 const PORT = Number(process.env.PORT || 3000);
-const isProduction = process.env.NODE_ENV === 'production';
+const DIST_PATH = path.resolve(__dirname, 'dist');
+const isRunningUnderTsx = process.execArgv.some((arg) => arg.includes('tsx'));
+const isProduction =
+  process.env.NODE_ENV === 'production' ||
+  process.env.npm_lifecycle_event === 'start' ||
+  (!isRunningUnderTsx && fs.existsSync(path.join(DIST_PATH, 'index.html')));
 const ADMIN_EMAIL = 'skmourslin23@gmail.com';
 const UPLOADS_DIR = path.resolve(__dirname, 'public', 'uploads');
 
@@ -407,9 +412,13 @@ async function startServer() {
     res.json({ ok: true, serverTime: Date.now() });
   });
 
-  // Ensure uploads directory exists and serve uploaded guide videos statically
-  fs.mkdirSync(UPLOADS_DIR, { recursive: true });
-  app.use('/uploads', express.static(UPLOADS_DIR));
+  // Ensure uploads directory exists (safe on read-only containers) and serve uploaded guide videos statically
+  try {
+    fs.mkdirSync(UPLOADS_DIR, { recursive: true });
+    app.use('/uploads', express.static(UPLOADS_DIR));
+  } catch (err) {
+    console.warn('Uploads dir not writable on startup:', err instanceof Error ? err.message : err);
+  }
 
   // Admin-only video upload endpoint for Slot 1 & Slot 2 (up to 50MB)
   const VIDEO_MIME_EXT: Record<string, string> = {
@@ -660,13 +669,12 @@ Respond strictly in JSON matching the requested schema. All text fields MUST be 
     });
     app.use(viteServer.middlewares);
   } else {
-    const distPath = path.resolve(__dirname, 'dist');
-    app.use(express.static(distPath));
+    app.use(express.static(DIST_PATH));
     app.get(['/admin', '/admin/', '/admin/*'], (_req, res) => {
-      res.sendFile(path.join(distPath, 'admin.html'));
+      res.sendFile(path.join(DIST_PATH, 'admin.html'));
     });
     app.get('*', (_req, res) => {
-      res.sendFile(path.join(distPath, 'index.html'));
+      res.sendFile(path.join(DIST_PATH, 'index.html'));
     });
   }
 
